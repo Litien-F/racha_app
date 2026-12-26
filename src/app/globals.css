@@ -28,6 +28,22 @@ a {
   color: inherit;
 }
 
+html[data-theme="ceara"] {
+  --accent: #f2f2f2;
+  --on-accent: #111111;
+}
+
+html[data-theme="fortaleza"] {
+  --accent: #e23b4a;
+  --on-accent: #ffffff;
+}
+
+html[data-theme="jesus"],
+html[data-theme="aura"] {
+  --accent: #f4f1ea;
+  --on-accent: #111111;
+}
+
 :focus-visible {
   outline: 3px solid #8ab4ff;
   outline-offset: 2px;

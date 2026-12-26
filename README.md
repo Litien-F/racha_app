@@ -12,7 +12,7 @@ copy .env.example .env.local
 npm run dev
 ```
 
-Preencha `MONGODB_URI` quando a instância existir. Sem o banco, a API responde erro explícito e não inventa dados.
+Preencha `MONGODB_URI` no `.env.local`. Esse arquivo não entra no Git. Sem o banco, a API responde erro explícito e não inventa dados.
 
 ## Pastas
 
@@ -26,4 +26,4 @@ Preencha `MONGODB_URI` quando a instância existir. Sem o banco, a API responde 
 
 ## Imagens
 
-Upload futuro aceita só JPEG, PNG e WebP. O servidor confere o tipo real, recusa arquivo malicioso, limita 5 MB, remove metadados e grava só a URL no MongoDB.
+O upload aceita só JPEG, PNG e WebP. O servidor confere o tipo real, recusa arquivo malicioso, limita 5 MB, remove metadados e grava só a URL no MongoDB. No ambiente local, o arquivo sanitizado fica em `.data/uploads`, fora do Git. No Vercel, esse disco é efêmero: a publicação precisa de armazenamento persistente de arquivos, mantendo apenas a URL no banco.
