@@ -25,11 +25,13 @@ export function PlayerDetailDialog({
   player,
   onClose,
   onSaved,
+  onVoted,
 }: {
   rachaId: string;
   player: Player;
   onClose: () => void;
   onSaved: () => void;
+  onVoted: (average: PlayerVoteAverage) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const dragRef = useRef<{ x: number; y: number; photoX: number; photoY: number } | null>(null);
@@ -96,6 +98,10 @@ export function PlayerDetailDialog({
 
   async function submitVote(event: FormEvent) {
     event.preventDefault();
+    if (!anonymous && voterName.trim().length < 2) {
+      setError("Informe o nome do votante ou escolha voto anônimo.");
+      return;
+    }
     setSavingVote(true);
     setError("");
     try {
@@ -113,7 +119,10 @@ export function PlayerDetailDialog({
         setError(data.error || "Não foi possível registrar o voto.");
         return;
       }
-      setAverage(data.average ?? null);
+      if (data.average) {
+        setAverage(data.average);
+        onVoted(data.average);
+      }
       setVoterName("");
       setAnonymous(false);
       setVoteAttrs(DEFAULT_VOTE);

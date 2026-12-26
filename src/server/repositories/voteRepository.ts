@@ -38,10 +38,21 @@ async function votesCollection() {
   return collection;
 }
 
+let averagesIndexReady: Promise<void> | null = null;
+
 async function averagesCollection() {
   const db = await getDb();
   const collection = db.collection(COLLECTIONS.playerVoteAverages);
-  await collection.createIndex({ rachaId: 1, playerId: 1 }, { unique: true });
+  if (!averagesIndexReady) {
+    averagesIndexReady = collection
+      .createIndex({ rachaId: 1, playerId: 1 }, { unique: true })
+      .then(() => undefined)
+      .catch((error) => {
+        averagesIndexReady = null;
+        throw error;
+      });
+  }
+  await averagesIndexReady;
   return collection;
 }
 

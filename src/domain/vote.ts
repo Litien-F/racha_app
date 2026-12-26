@@ -1,19 +1,5 @@
 import { PLAYER_ATTRS, playerOverall, type PlayerAttributes, type PlayerVoteAverage } from "@/domain/player";
 
-export type PlayerVoteInput = {
-  anonymous: boolean;
-  voterName: string | null;
-  attributes: PlayerAttributes;
-};
-
-export function emptyVoteAverage(): PlayerVoteAverage {
-  return {
-    voteCount: 0,
-    overall: 0,
-    attributes: { attack: 0, speed: 0, defense: 0, technique: 0, strength: 0 },
-  };
-}
-
 export function averagePlayerVotes(votes: PlayerAttributes[]): PlayerVoteAverage | null {
   if (votes.length === 0) return null;
 

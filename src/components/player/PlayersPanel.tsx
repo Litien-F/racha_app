@@ -39,14 +39,15 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
   const [photoX, setPhotoX] = useState(DEFAULT_PHOTO_X);
   const [photoY, setPhotoY] = useState(DEFAULT_PHOTO_Y);
   const [query, setQuery] = useState("");
+  const [roster, setRoster] = useState(players);
   const [selected, setSelected] = useState<Player | null>(null);
   const [error, setError] = useState("");
   const [cameraError, setCameraError] = useState("");
   const [saving, setSaving] = useState(false);
 
   const visiblePlayers = useMemo(
-    () => players.filter((player) => playerMatchesQuery(player, query)),
-    [players, query],
+    () => roster.filter((player) => playerMatchesQuery(player, query)),
+    [roster, query],
   );
 
   const draft = useMemo(
@@ -205,9 +206,16 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
 
   async function deleteFromRoster(player: Player) {
     if (!window.confirm(`Excluir ${player.name} deste racha?`)) return;
-    const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}`, { method: "DELETE" });
-    if (response.ok) {
+    try {
+      const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}`, { method: "DELETE" });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        setError(data.error || "Não foi possível excluir o jogador.");
+        return;
+      }
       window.location.reload();
+    } catch {
+      setError("Não foi possível excluir o jogador.");
     }
   }
 
@@ -317,7 +325,12 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
-        {players.length === 0 ? (
+        {error ? (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        ) : null}
+        {roster.length === 0 ? (
           <p className={styles.muted}>Nenhum jogador cadastrado ainda.</p>
         ) : visiblePlayers.length === 0 ? (
           <p className={styles.muted}>Nenhum jogador encontrado para essa busca.</p>
@@ -353,6 +366,12 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
           player={selected}
           onClose={() => setSelected(null)}
           onSaved={() => window.location.reload()}
+          onVoted={(average) => {
+            setRoster((current) =>
+              current.map((player) => (player.id === selected.id ? { ...player, voteAverage: average } : player)),
+            );
+            setSelected((current) => (current ? { ...current, voteAverage: average } : current));
+          }}
         />
       ) : null}
 
