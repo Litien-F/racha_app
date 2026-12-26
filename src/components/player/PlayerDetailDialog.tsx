@@ -9,6 +9,7 @@ import {
   type PlayerAttributes,
   type PlayerVoteAverage,
 } from "@/domain/player";
+import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard } from "@/components/player/PlayerCard";
 import { OptionList } from "@/components/ui/OptionList";
 import styles from "./PlayersPanel.module.css";
@@ -53,6 +54,7 @@ export function PlayerDetailDialog({
   const [photoUrl, setPhotoUrl] = useState(player.photoUrl);
   const [savingVote, setSavingVote] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -198,6 +200,7 @@ export function PlayerDetailDialog({
   const draft = { ...player, photoUrl, photoX, photoY, voteAverage: average };
 
   return (
+    <>
     <dialog ref={dialogRef} className={styles.dialog} aria-label={`Card de ${player.name}`} onClose={onClose}>
       <div className={styles.detailHead}>
         <h2>{player.name}</h2>
@@ -243,6 +246,14 @@ export function PlayerDetailDialog({
           </label>
           <button type="button" className={styles.primary} onClick={savePhoto} disabled={savingPhoto}>
             {savingPhoto ? "Salvando..." : "Salvar jogador"}
+          </button>
+          <button
+            type="button"
+            className={styles.smallBtn}
+            onClick={() => setCameraOpen(true)}
+            disabled={replacingPhoto}
+          >
+            Tirar foto
           </button>
           <button
             type="button"
@@ -324,5 +335,11 @@ export function PlayerDetailDialog({
         </div>
       </div>
     </dialog>
+    <CameraDialog
+      open={cameraOpen}
+      onClose={() => setCameraOpen(false)}
+      onCapture={(file) => void replacePhoto(file)}
+    />
+    </>
   );
 }

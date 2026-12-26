@@ -193,6 +193,16 @@
   margin: 10px 0;
 }
 
+.cameraMirrored {
+  transform: scaleX(-1);
+}
+
+.photoActions .smallBtn[aria-pressed="true"] {
+  background: rgba(227, 154, 99, 0.28);
+  border-color: #e39a63;
+  font-weight: 600;
+}
+
 .detailHead {
   display: flex;
   justify-content: space-between;

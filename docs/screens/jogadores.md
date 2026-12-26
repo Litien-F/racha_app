@@ -9,6 +9,7 @@
 - 5 valências de 1 a 5: Ataque, Velocidade, Defesa, Técnica, Força. O overall é a média.
 - No computador e no celular, posição e notas abrem uma lista própria da tela, no mesmo estilo da votação.
 - Foto opcional, por câmera ou arquivo (JPEG, PNG, WebP, até 5 MB). A prévia do card aparece antes de salvar. Sem foto, o card mostra o desenho padrão e a foto pode ser adicionada depois, ao clicar no card.
+- No celular, a câmera abre na traseira e dá para trocar entre câmera frontal e traseira. A frontal é corrigida se vier invertida, e a foto salva acompanha o que aparece na prévia.
 - A tela pede foto com o rosto centralizado. O enquadramento padrão fica centralizado; dá para arrastar a prévia e salvar o ajuste.
 - Não é permitido cadastrar de novo um jogador com o mesmo nome neste racha.
 

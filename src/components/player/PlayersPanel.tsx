@@ -14,6 +14,7 @@ import {
   type PlayerAttributes,
   type PlayerPosition,
 } from "@/domain/player";
+import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard, PlayerCardBox } from "@/components/player/PlayerCard";
 import { PlayerDetailDialog } from "@/components/player/PlayerDetailDialog";
 import { OptionList } from "@/components/ui/OptionList";
@@ -32,9 +33,6 @@ const POSITION_OPTIONS = PLAYER_POSITIONS.map((item) => ({ value: item, label: i
 
 export function PlayersPanel({ rachaId, players }: { rachaId: string; players: Player[] }) {
   const fileRef = useRef<HTMLInputElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const dragRef = useRef<{ x: number; y: number; photoX: number; photoY: number } | null>(null);
   const [name, setName] = useState("");
   const [position, setPosition] = useState<PlayerPosition>("Meia");
@@ -47,7 +45,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
   const [roster, setRoster] = useState(players);
   const [selected, setSelected] = useState<Player | null>(null);
   const [error, setError] = useState("");
-  const [cameraError, setCameraError] = useState("");
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const visiblePlayers = useMemo(
@@ -103,49 +101,6 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
 
   function onPhotoPointerUp() {
     dragRef.current = null;
-  }
-
-  function stopCamera() {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-  }
-
-  async function openCamera() {
-    setCameraError("");
-    dialogRef.current?.showModal();
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
-    } catch {
-      setCameraError("Não foi possível acessar a câmera. Use 'Escolher arquivo'.");
-    }
-  }
-
-  function closeCamera() {
-    stopCamera();
-    dialogRef.current?.close();
-  }
-
-  async function capturePhoto() {
-    const video = videoRef.current;
-    if (!video?.videoWidth) return;
-    const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext("2d")?.drawImage(video, 0, 0);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
-    if (!blob) {
-      setCameraError("Não foi possível capturar a foto.");
-      return;
-    }
-    applyPhoto(new File([blob], "camera.jpg", { type: "image/jpeg" }));
-    closeCamera();
   }
 
   async function onSubmit(event: FormEvent) {
@@ -265,7 +220,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
             enquadramento.
           </p>
           <div className={styles.photoActions}>
-            <button type="button" className={styles.smallBtn} onClick={openCamera}>
+            <button type="button" className={styles.smallBtn} onClick={() => setCameraOpen(true)}>
               Tirar foto
             </button>
             <button type="button" className={styles.smallBtn} onClick={() => fileRef.current?.click()}>
@@ -385,21 +340,11 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
         />
       ) : null}
 
-      <dialog ref={dialogRef} className={styles.dialog} aria-label="Tirar foto do jogador" onClose={stopCamera}>
-        <h2>Tirar foto</h2>
-        <video ref={videoRef} autoPlay playsInline muted />
-        <p className={styles.error} role="alert">
-          {cameraError}
-        </p>
-        <div className={styles.photoActions}>
-          <button type="button" className={styles.primary} onClick={capturePhoto}>
-            Capturar
-          </button>
-          <button type="button" className={styles.smallBtn} onClick={closeCamera}>
-            Cancelar
-          </button>
-        </div>
-      </dialog>
+      <CameraDialog
+        open={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCapture={applyPhoto}
+      />
     </div>
   );
 }
