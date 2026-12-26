@@ -1,24 +1,27 @@
-import { pingMongo } from "@/server/db/mongo";
-import styles from "./page.module.css";
+import { AppBanner } from "@/components/layout/AppBanner";
+import { SelectRachaPanel } from "@/components/racha/SelectRachaPanel";
+import type { Racha } from "@/domain/racha";
+import { AppError } from "@/server/http/errors";
+import { listRachas } from "@/server/repositories/rachaRepository";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
-  const mongo = await pingMongo();
-  const message =
-    mongo === "ok"
-      ? "Base pronta. A próxima etapa é a tela Selecionar racha, lendo os dados do MongoDB."
-      : "A base está pronta. Configure MONGODB_URI para ligar o banco. Nenhum dado fictício será exibido.";
+async function loadRachas(): Promise<{ rachas: Racha[]; error?: string }> {
+  try {
+    return { rachas: await listRachas() };
+  } catch (error) {
+    const message = error instanceof AppError ? error.message : "Não foi possível carregar os rachas.";
+    return { rachas: [], error: message };
+  }
+}
+
+export default async function SelectRachaPage() {
+  const { rachas, error } = await loadRachas();
 
   return (
     <>
-      <div className={styles.banner}>Base da reestruturação. O protótipo de estudo continua em docs/prototypes.</div>
-      <main className={styles.center}>
-        <section className={styles.panel}>
-          <h1>Racha App</h1>
-          <p>{message}</p>
-        </section>
-      </main>
+      <AppBanner />
+      <SelectRachaPanel rachas={rachas} error={error} />
     </>
   );
 }
