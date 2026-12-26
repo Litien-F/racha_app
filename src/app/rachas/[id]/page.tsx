@@ -1,21 +1,29 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppBanner } from "@/components/layout/AppBanner";
+import { PlayersPanel } from "@/components/player/PlayersPanel";
 import { RachaShell } from "@/components/racha/RachaShell";
+import type { Player } from "@/domain/player";
 import type { Racha } from "@/domain/racha";
 import { parseRachaTab } from "@/domain/tabs";
 import { AppError } from "@/server/http/errors";
+import { listPlayersByRacha } from "@/server/repositories/playerRepository";
 import { findRachaById } from "@/server/repositories/rachaRepository";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
 
-async function loadRacha(id: string): Promise<{ racha: Racha | null; error?: string }> {
+async function loadRachaScreen(id: string): Promise<{ racha: Racha | null; players: Player[]; error?: string }> {
   try {
-    return { racha: await findRachaById(id) };
+    const racha = await findRachaById(id);
+    if (!racha) {
+      return { racha: null, players: [] };
+    }
+    const players = await listPlayersByRacha(id);
+    return { racha, players };
   } catch (error) {
     const message = error instanceof AppError ? error.message : "Não foi possível abrir este racha.";
-    return { racha: null, error: message };
+    return { racha: null, players: [], error: message };
   }
 }
 
@@ -29,7 +37,7 @@ export default async function RachaHomePage({
   const { id } = await params;
   const { tab: tabParam } = await searchParams;
   const tab = parseRachaTab(tabParam);
-  const { racha, error } = await loadRacha(id);
+  const { racha, players, error } = await loadRachaScreen(id);
 
   if (error) {
     return (
@@ -50,8 +58,12 @@ export default async function RachaHomePage({
   return (
     <>
       <AppBanner />
-      <RachaShell racha={racha} tab={tab} playerCount={0}>
-        <p className={styles.muted}>Esta aba será preenchida com os dados do MongoDB.</p>
+      <RachaShell racha={racha} tab={tab} playerCount={players.length}>
+        {tab === "jogadores" ? (
+          <PlayersPanel rachaId={racha.id} players={players} />
+        ) : (
+          <p className={styles.muted}>Esta aba será preenchida com os dados do MongoDB.</p>
+        )}
       </RachaShell>
     </>
   );

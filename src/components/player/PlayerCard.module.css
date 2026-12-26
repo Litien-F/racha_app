@@ -1,0 +1,146 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.out {
+  opacity: 0.62;
+}
+
+.card {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  border-radius: 16px;
+  padding: 3px;
+  overflow: hidden;
+  background: linear-gradient(145deg, #f3e2a8, #b8892d 38%, #f6e7b0 62%, #8d6820);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+}
+
+.special {
+  background: linear-gradient(145deg, #fff4c4, #d4af5f 32%, #fff1b8 58%, #9a7420);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32), 0 0 16px rgba(232, 196, 96, 0.28);
+}
+
+.inner {
+  position: relative;
+  height: 100%;
+  border-radius: 13px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #2a2416 0%, #1a160f 100%);
+  color: #f7efd8;
+}
+
+.special .inner {
+  background: linear-gradient(180deg, #3a2e14 0%, #1c160c 100%);
+}
+
+.top {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+.ovr {
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.pos {
+  margin-top: 3px;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.photo {
+  position: relative;
+  height: 60%;
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.08), transparent 55%);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  display: block;
+}
+
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 46%;
+  background: linear-gradient(180deg, transparent, rgba(12, 10, 8, 0.92));
+  pointer-events: none;
+}
+
+.placeholder {
+  width: 54px;
+  height: 54px;
+  margin-bottom: 28px;
+  opacity: 0.55;
+  fill: currentColor;
+}
+
+.name {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  z-index: 2;
+  text-align: center;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+
+.attrs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 14px;
+  padding: 10px 12px 12px;
+  font-weight: 700;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.col div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.col span {
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  opacity: 0.72;
+}
+
+.col b {
+  font-size: 0.92rem;
+}

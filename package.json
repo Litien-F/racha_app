@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/server/images/detectImageType.test.ts src/server/images/sanitizeImage.test.ts src/server/security/objectId.test.ts src/server/repositories/rachaMapper.test.ts src/server/validation/racha.test.ts"
+    "test": "tsx --test src/server/images/detectImageType.test.ts src/server/images/sanitizeImage.test.ts src/server/security/objectId.test.ts src/server/repositories/rachaMapper.test.ts src/server/validation/racha.test.ts src/server/validation/player.test.ts src/domain/player.test.ts"
   },
   "dependencies": {
     "mongodb": "^8.0.0",

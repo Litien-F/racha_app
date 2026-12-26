@@ -41,6 +41,9 @@ yarn-error.log*
 credentials.json
 secrets.json
 
+# local uploads (binaries stay out of Mongo and git)
+.data/
+
 # vercel
 .vercel
 
