@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
 import type { Player } from "@/domain/player";
 import { RANKING_PERIODS, type RankingPeriod, type RankingRow } from "@/domain/ranking";
 import styles from "./RankingPanel.module.css";
@@ -17,7 +16,6 @@ export function RankingPanel({
   rows: RankingRow[];
   players: Player[];
 }) {
-  const router = useRouter();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const periodLabel = RANKING_PERIODS.find((item) => item.id === period)?.label.toLowerCase() || "semanal";
@@ -46,8 +44,7 @@ export function RankingPanel({
         setError(data.error || "Não foi possível lançar os gols.");
         return;
       }
-      event.currentTarget.reset();
-      router.refresh();
+      window.location.reload();
     } catch {
       setError("Não foi possível lançar os gols.");
     } finally {

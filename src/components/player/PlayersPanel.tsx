@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   PLAYER_ATTRS,
   PLAYER_POSITIONS,
@@ -22,7 +21,6 @@ const DEFAULT_ATTRS: PlayerAttributes = {
 };
 
 export function PlayersPanel({ rachaId, players }: { rachaId: string; players: Player[] }) {
-  const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -147,7 +145,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
         if (current) URL.revokeObjectURL(current);
         return null;
       });
-      router.refresh();
+      window.location.reload();
     } catch {
       setError("Não foi possível cadastrar o jogador.");
     } finally {
@@ -162,7 +160,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
       body: JSON.stringify({ confirmed: !player.confirmed }),
     });
     if (response.ok) {
-      router.refresh();
+      window.location.reload();
     }
   }
 
