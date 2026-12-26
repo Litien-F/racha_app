@@ -372,6 +372,12 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
             );
             setSelected((current) => (current ? { ...current, voteAverage: average } : current));
           }}
+          onPhotoReplaced={(photoUrl) => {
+            setRoster((current) =>
+              current.map((player) => (player.id === selected.id ? { ...player, photoUrl } : player)),
+            );
+            setSelected((current) => (current ? { ...current, photoUrl } : current));
+          }}
         />
       ) : null}
 

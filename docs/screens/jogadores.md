@@ -19,7 +19,7 @@
 - Os números do card são só leitura: não parecem campo e não abrem edição.
 - Especial: destaque, pela regra atual de overall alto (>= 3.4). Ouro: demais jogadores.
 - Confirmado/Ausente fica fora da carta e alterna a presença do dia.
-- Ao clicar no card, abre o detalhe: ajuste da posição da foto, salvar o jogador, votação e exclusão.
+- Ao clicar no card, abre o detalhe: ajuste da posição da foto, troca da foto, salvar o jogador, votação e exclusão.
 
 **Votação:**
 - Estilo PES/FIFA: notas de 1 a 5 nas cinco valências.
@@ -27,4 +27,4 @@
 - Cada voto vai para a collection `playerVotes`.
 - A média já calculada fica em `playerVoteAverages`. A tela lê essa média; quando chega um voto novo, o servidor recalcula só aquele jogador e atualiza o registro.
 
-**Regras de segurança (versão real):** o servidor valida tipo real do arquivo, tamanho e remove metadados; a imagem fica em armazenamento externo e o banco guarda só a URL.
+**Regras de segurança (versão real):** o servidor valida tipo real do arquivo, tamanho e remove metadados; a imagem sanitizada fica na collection `playerPhotos` e o cadastro do jogador guarda só a URL.
