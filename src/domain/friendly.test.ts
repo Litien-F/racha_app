@@ -12,6 +12,9 @@ function player(id: string, position: PlayerPosition, overall: number): Player {
     attributes: { attack: overall, speed: overall, defense: overall, technique: overall, strength: overall },
     confirmed: true,
     photoUrl: "/x",
+    photoX: 50,
+    photoY: 50,
+    voteAverage: null,
   };
 }
 

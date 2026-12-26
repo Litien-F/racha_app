@@ -1,9 +1,16 @@
 import { MongoServerError, ObjectId } from "mongodb";
-import { playerPhotoUrl, type Player } from "@/domain/player";
+import {
+  DEFAULT_PHOTO_X,
+  DEFAULT_PHOTO_Y,
+  clampPhotoFocus,
+  playerPhotoUrl,
+  type Player,
+} from "@/domain/player";
 import { COLLECTIONS } from "@/server/db/collections";
 import { getDb } from "@/server/db/mongo";
 import { AppError } from "@/server/http/errors";
 import { mapPlayerDoc } from "@/server/repositories/playerMapper";
+import { deleteVotesForPlayer, findVoteAverage, listVoteAveragesByRacha } from "@/server/repositories/voteRepository";
 import { parseObjectId } from "@/server/security/objectId";
 import type { CreatePlayerInput } from "@/server/validation/player";
 
@@ -18,6 +25,8 @@ const PLAYER_PROJECTION = {
   strength: 1,
   confirmed: 1,
   photoUrl: 1,
+  photoX: 1,
+  photoY: 1,
 } as const;
 
 let indexesReady: Promise<void> | null = null;
@@ -45,7 +54,10 @@ export async function listPlayersByRacha(rachaId: string): Promise<Player[]> {
     .sort({ name: 1 })
     .toArray();
 
-  return docs.map(mapPlayerDoc).filter((player): player is Player => player !== null);
+  const averages = await listVoteAveragesByRacha(rachaId);
+  return docs
+    .map((doc) => mapPlayerDoc(doc, averages.get(doc._id.toHexString()) ?? null))
+    .filter((player): player is Player => player !== null);
 }
 
 export async function countPlayersByRacha(rachaId: string): Promise<number> {
@@ -66,7 +78,9 @@ export async function findPlayerInRacha(rachaId: string, playerId: string): Prom
     { _id: playerObjectId, rachaId: parseObjectId(rachaId, "Racha") },
     { projection: PLAYER_PROJECTION },
   );
-  return doc ? mapPlayerDoc(doc) : null;
+  if (!doc) return null;
+  const average = await findVoteAverage(rachaId, playerId);
+  return mapPlayerDoc(doc, average);
 }
 
 export async function createPlayer(rachaId: string, input: CreatePlayerInput): Promise<Player> {
@@ -89,6 +103,8 @@ export async function createPlayer(rachaId: string, input: CreatePlayerInput): P
       strength: input.strength,
       confirmed: true,
       photoUrl,
+      photoX: clampPhotoFocus(input.photoX ?? DEFAULT_PHOTO_X),
+      photoY: clampPhotoFocus(input.photoY ?? DEFAULT_PHOTO_Y),
       createdAt: new Date(),
     });
   } catch (error) {
@@ -107,10 +123,14 @@ export async function createPlayer(rachaId: string, input: CreatePlayerInput): P
 
 export async function deletePlayerInRacha(rachaId: string, playerId: string): Promise<void> {
   const collection = await playersCollection();
-  await collection.deleteOne({
+  const result = await collection.deleteOne({
     _id: parseObjectId(playerId, "Jogador"),
     rachaId: parseObjectId(rachaId, "Racha"),
   });
+  if (result.deletedCount === 0) {
+    throw new AppError("Jogador não encontrado neste racha.", 404);
+  }
+  await deleteVotesForPlayer(rachaId, playerId);
 }
 
 export async function updatePlayerPresence(rachaId: string, playerId: string, confirmed: boolean): Promise<Player> {
@@ -121,7 +141,27 @@ export async function updatePlayerPresence(rachaId: string, playerId: string, co
     { returnDocument: "after", projection: PLAYER_PROJECTION },
   );
 
-  const player = result ? mapPlayerDoc(result) : null;
+  const player = result ? mapPlayerDoc(result, await findVoteAverage(rachaId, playerId)) : null;
+  if (!player) {
+    throw new AppError("Jogador não encontrado neste racha.", 404);
+  }
+  return player;
+}
+
+export async function updatePlayerPhotoFocus(
+  rachaId: string,
+  playerId: string,
+  photoX: number,
+  photoY: number,
+): Promise<Player> {
+  const collection = await playersCollection();
+  const result = await collection.findOneAndUpdate(
+    { _id: parseObjectId(playerId, "Jogador"), rachaId: parseObjectId(rachaId, "Racha") },
+    { $set: { photoX: clampPhotoFocus(photoX), photoY: clampPhotoFocus(photoY) } },
+    { returnDocument: "after", projection: PLAYER_PROJECTION },
+  );
+
+  const player = result ? mapPlayerDoc(result, await findVoteAverage(rachaId, playerId)) : null;
   if (!player) {
     throw new AppError("Jogador não encontrado neste racha.", 404);
   }

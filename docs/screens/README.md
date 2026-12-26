@@ -20,3 +20,4 @@ Referência visual: [protótipo clicável](../prototypes/index.html).
 - Especial: jogador em destaque (overall alto, regra atual >= 3.4).
 - Ouro: demais jogadores.
 - Confirmado ou Ausente aparece fora da carta.
+- Clique no card abre detalhe, voto e ajuste da foto. Os números do card são só leitura.

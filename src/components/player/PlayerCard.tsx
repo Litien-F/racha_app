@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, PointerEvent, ReactNode } from "react";
 import {
+  DEFAULT_PHOTO_X,
+  DEFAULT_PHOTO_Y,
   PLAYER_ATTRS,
   POSITION_SHORT,
   cardTier,
@@ -7,6 +9,7 @@ import {
   type Player,
   type PlayerAttributes,
   type PlayerPosition,
+  type PlayerVoteAverage,
 } from "@/domain/player";
 import styles from "./PlayerCard.module.css";
 
@@ -15,15 +18,36 @@ type CardPlayer = {
   position: PlayerPosition;
   attributes: PlayerAttributes;
   photoUrl?: string | null;
+  photoX?: number;
+  photoY?: number;
+  voteAverage?: PlayerVoteAverage | null;
 };
 
 const LEFT = ["attack", "defense", "strength"] as const;
 const RIGHT = ["speed", "technique"] as const;
 const ATTR_MAP = Object.fromEntries(PLAYER_ATTRS.map((item) => [item.key, item]));
 
-export function PlayerCard({ player }: { player: CardPlayer }) {
+export function PlayerCard({
+  player,
+  interactivePhoto,
+  onPhotoPointerDown,
+  onPhotoPointerMove,
+  onPhotoPointerUp,
+}: {
+  player: CardPlayer;
+  interactivePhoto?: boolean;
+  onPhotoPointerDown?: (event: PointerEvent<HTMLDivElement>) => void;
+  onPhotoPointerMove?: (event: PointerEvent<HTMLDivElement>) => void;
+  onPhotoPointerUp?: (event: PointerEvent<HTMLDivElement>) => void;
+}) {
   const overall = playerOverall(player.attributes);
   const tier = cardTier(overall);
+  const photoX = player.photoX ?? DEFAULT_PHOTO_X;
+  const photoY = player.photoY ?? DEFAULT_PHOTO_Y;
+  const photoStyle = {
+    objectFit: "cover",
+    objectPosition: `${photoX}% ${photoY}%`,
+  } as CSSProperties;
 
   return (
     <div
@@ -36,11 +60,17 @@ export function PlayerCard({ player }: { player: CardPlayer }) {
           <div className={styles.ovr}>{overall.toFixed(1)}</div>
           <div className={styles.pos}>{POSITION_SHORT[player.position]}</div>
         </div>
-        <div className={styles.photo}>
+        <div
+          className={`${styles.photo} ${interactivePhoto ? styles.photoAdjust : ""}`}
+          onPointerDown={interactivePhoto ? onPhotoPointerDown : undefined}
+          onPointerMove={interactivePhoto ? onPhotoPointerMove : undefined}
+          onPointerUp={interactivePhoto ? onPhotoPointerUp : undefined}
+          onPointerCancel={interactivePhoto ? onPhotoPointerUp : undefined}
+        >
           {player.photoUrl ? (
             // Player photos are served by our API after sanitizing; next/image is unnecessary here.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={player.photoUrl} alt={`Foto de ${player.name}`} width={180} height={240} />
+            <img src={player.photoUrl} alt={`Foto de ${player.name}`} width={180} height={240} style={photoStyle} />
           ) : (
             <svg className={styles.placeholder} viewBox="0 0 64 64" aria-hidden="true">
               <circle cx="32" cy="20" r="11" />
@@ -67,6 +97,12 @@ export function PlayerCard({ player }: { player: CardPlayer }) {
             ))}
           </div>
         </div>
+        {player.voteAverage ? (
+          <div className={styles.votes}>
+            Média {player.voteAverage.overall.toFixed(1)} · {player.voteAverage.voteCount}{" "}
+            {player.voteAverage.voteCount === 1 ? "voto" : "votos"}
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -76,14 +112,22 @@ export function PlayerCardBox({
   player,
   dimmed,
   children,
+  onOpen,
 }: {
   player: Player;
   dimmed?: boolean;
   children?: ReactNode;
+  onOpen?: () => void;
 }) {
   return (
     <div className={`${styles.box} ${dimmed ? styles.out : ""}`}>
-      <PlayerCard player={player} />
+      {onOpen ? (
+        <button type="button" className={styles.open} onClick={onOpen} aria-label={`Abrir card de ${player.name}`}>
+          <PlayerCard player={player} />
+        </button>
+      ) : (
+        <PlayerCard player={player} />
+      )}
       {children}
     </div>
   );

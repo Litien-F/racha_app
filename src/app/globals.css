@@ -28,6 +28,31 @@ a {
   color: inherit;
 }
 
+a,
+button,
+select,
+summary,
+[role="button"],
+[role="tab"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+input[type="checkbox"],
+input[type="radio"],
+input[type="file"],
+input[type="range"],
+label:has(input[type="checkbox"]),
+label:has(input[type="radio"]),
+label:has(input[type="file"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
 html[data-theme="ceara"] {
   --accent: #f2f2f2;
   --on-accent: #111111;

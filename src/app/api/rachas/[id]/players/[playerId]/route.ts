@@ -1,8 +1,14 @@
 import { jsonError, AppError } from "@/server/http/errors";
 import { requireRacha } from "@/server/http/requireRacha";
-import { findPlayerInRacha, updatePlayerPresence } from "@/server/repositories/playerRepository";
+import {
+  deletePlayerInRacha,
+  findPlayerInRacha,
+  updatePlayerPhotoFocus,
+  updatePlayerPresence,
+} from "@/server/repositories/playerRepository";
 import { assertRateLimit, clientKey } from "@/server/security/rateLimit";
-import { updatePresenceSchema } from "@/server/validation/player";
+import { deletePlayerPhoto } from "@/server/storage/playerPhotos";
+import { updatePhotoFocusSchema, updatePresenceSchema } from "@/server/validation/player";
 
 export async function GET(
   _request: Request,
@@ -26,18 +32,44 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string; playerId: string }> },
 ) {
   try {
-    assertRateLimit(clientKey(request, "player-presence"), 60, 60_000);
+    assertRateLimit(clientKey(request, "player-update"), 60, 60_000);
     const { id, playerId } = await params;
     await requireRacha(id);
 
     const body = await request.json().catch(() => null);
-    const parsed = updatePresenceSchema.safeParse(body);
-    if (!parsed.success) {
-      throw new AppError("Presença inválida.", 400);
+    const presence = updatePresenceSchema.safeParse(body);
+    if (presence.success) {
+      const player = await updatePlayerPresence(id, playerId, presence.data.confirmed);
+      return Response.json({ player });
     }
 
-    const player = await updatePlayerPresence(id, playerId, parsed.data.confirmed);
-    return Response.json({ player });
+    const photo = updatePhotoFocusSchema.safeParse(body);
+    if (photo.success) {
+      const player = await updatePlayerPhotoFocus(id, playerId, photo.data.photoX, photo.data.photoY);
+      return Response.json({ player });
+    }
+
+    throw new AppError("Dados do jogador inválidos.", 400);
+  } catch (error) {
+    return jsonError(error);
+  }
+}
+
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ id: string; playerId: string }> },
+) {
+  try {
+    assertRateLimit(clientKey(request, "player-delete"), 30, 60_000);
+    const { id, playerId } = await params;
+    await requireRacha(id);
+    const player = await findPlayerInRacha(id, playerId);
+    if (!player) {
+      throw new AppError("Jogador não encontrado neste racha.", 404);
+    }
+    await deletePlayerInRacha(id, playerId);
+    await deletePlayerPhoto(id, playerId);
+    return Response.json({ ok: true });
   } catch (error) {
     return jsonError(error);
   }

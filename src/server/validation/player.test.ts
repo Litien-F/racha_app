@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createPlayerSchema, updatePresenceSchema } from "./player";
+import { createPlayerSchema, createVoteSchema, updatePhotoFocusSchema, updatePresenceSchema } from "./player";
 
 describe("createPlayerSchema", () => {
   it("aceita jogador com valências de meio ponto", () => {
@@ -37,5 +37,26 @@ describe("updatePresenceSchema", () => {
   it("aceita apenas booleano", () => {
     assert.equal(updatePresenceSchema.parse({ confirmed: false }).confirmed, false);
     assert.equal(updatePresenceSchema.safeParse({ confirmed: "sim" }).success, false);
+  });
+});
+
+describe("updatePhotoFocusSchema", () => {
+  it("aceita foco entre 0 e 100", () => {
+    assert.equal(updatePhotoFocusSchema.parse({ photoX: 40, photoY: 62 }).photoX, 40);
+    assert.equal(updatePhotoFocusSchema.safeParse({ photoX: -1, photoY: 50 }).success, false);
+  });
+});
+
+describe("createVoteSchema", () => {
+  const attrs = { attack: 4, speed: 3, defense: 5, technique: 4, strength: 3 };
+
+  it("aceita voto anônimo e voto com nome", () => {
+    assert.equal(createVoteSchema.parse({ anonymous: true, ...attrs }).anonymous, true);
+    assert.equal(createVoteSchema.parse({ anonymous: false, voterName: "  Ana  ", ...attrs }).voterName, "Ana");
+  });
+
+  it("exige nome quando o voto não é anônimo", () => {
+    assert.equal(createVoteSchema.safeParse({ anonymous: false, voterName: "", ...attrs }).success, false);
+    assert.equal(createVoteSchema.safeParse({ anonymous: false, ...attrs, attack: 6 }).success, false);
   });
 });
