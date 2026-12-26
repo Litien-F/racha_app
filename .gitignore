@@ -1,5 +1,7 @@
 # dependencies
+node_modules/
 /node_modules
+**/node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -30,9 +32,14 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files
+# env files and secrets
+.env
+.env.*
 .env*
 !.env.example
+*.key
+credentials.json
+secrets.json
 
 # vercel
 .vercel
