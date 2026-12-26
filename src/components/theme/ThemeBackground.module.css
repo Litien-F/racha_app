@@ -14,6 +14,26 @@
   transform: scale(1.06);
 }
 
+:global(html[data-theme="ceara"]) .photo {
+  background-image: url("/themes/ceara.jpg");
+  background-position: center center;
+}
+
+:global(html[data-theme="fortaleza"]) .photo {
+  background-image: url("/themes/fortaleza.jpg");
+  background-position: center center;
+}
+
+:global(html[data-theme="jesus"]) .photo {
+  background-image: url("/themes/jesus.jpg");
+  background-position: center center;
+}
+
+:global(html[data-theme="aura"]) .photo {
+  background-image: url("/themes/aura.jpg");
+  background-position: center center;
+}
+
 .vignette {
   position: absolute;
   inset: 0;

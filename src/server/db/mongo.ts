@@ -10,7 +10,7 @@ function readMongoUri(): string {
   if (!uri) {
     throw new AppError("MongoDB não configurado. Defina MONGODB_URI.", 503);
   }
-  return uri;
+  return uri.replace(/^"|"$/g, "");
 }
 
 function readMongoDbName(): string {
@@ -18,9 +18,16 @@ function readMongoDbName(): string {
 }
 
 async function connectClient(): Promise<MongoClient> {
-  const client = new MongoClient(readMongoUri());
-  await client.connect();
-  return client;
+  try {
+    const client = new MongoClient(readMongoUri());
+    await client.connect();
+    return client;
+  } catch (error) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+    throw new AppError("Não foi possível conectar ao MongoDB.", 503);
+  }
 }
 
 export async function getMongoClient(): Promise<MongoClient> {

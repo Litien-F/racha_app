@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppBanner } from "@/components/layout/AppBanner";
+import { RachaShell } from "@/components/racha/RachaShell";
 import type { Racha } from "@/domain/racha";
+import { parseRachaTab } from "@/domain/tabs";
 import { AppError } from "@/server/http/errors";
 import { findRachaById } from "@/server/repositories/rachaRepository";
 import styles from "./page.module.css";
@@ -17,8 +19,16 @@ async function loadRacha(id: string): Promise<{ racha: Racha | null; error?: str
   }
 }
 
-export default async function RachaHomePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function RachaHomePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const { id } = await params;
+  const { tab: tabParam } = await searchParams;
+  const tab = parseRachaTab(tabParam);
   const { racha, error } = await loadRacha(id);
 
   if (error) {
@@ -40,18 +50,9 @@ export default async function RachaHomePage({ params }: { params: Promise<{ id: 
   return (
     <>
       <AppBanner />
-      <main className={styles.wrap}>
-        <header className={styles.topbar}>
-          <span className={styles.brand}>Racha App</span>
-          <Link href="/" className={styles.back}>
-            Trocar racha
-          </Link>
-        </header>
-        <h1>Bem-vindo ao racha {racha.name}</h1>
-        <p className={styles.muted}>
-          Formato {racha.format}x{racha.format}
-        </p>
-      </main>
+      <RachaShell racha={racha} tab={tab} playerCount={0}>
+        <p className={styles.muted}>Esta aba será preenchida com os dados do MongoDB.</p>
+      </RachaShell>
     </>
   );
 }
