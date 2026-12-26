@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AppBanner } from "@/components/layout/AppBanner";
 import { PlayersPanel } from "@/components/player/PlayersPanel";
 import { RachaShell } from "@/components/racha/RachaShell";
+import { FriendlyPanel } from "@/components/friendly/FriendlyPanel";
 import { TeamsPanel } from "@/components/teams/TeamsPanel";
 import type { Player } from "@/domain/player";
 import type { Racha } from "@/domain/racha";
@@ -64,6 +65,8 @@ export default async function RachaHomePage({
           <PlayersPanel rachaId={racha.id} players={players} />
         ) : tab === "times" ? (
           <TeamsPanel racha={racha} players={players} />
+        ) : tab === "amistosos" ? (
+          <FriendlyPanel racha={racha} players={players} />
         ) : (
           <p className={styles.muted}>Esta aba será preenchida com os dados do MongoDB.</p>
         )}
