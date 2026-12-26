@@ -11,12 +11,12 @@ import {
   playersByIds,
   type FriendlyState,
 } from "@/domain/friendly";
-import { playerOverall, type Player } from "@/domain/player";
+import { playerCardOverall, type Player } from "@/domain/player";
 import type { Racha } from "@/domain/racha";
 import styles from "./FriendlyPanel.module.css";
 
 function byOverall(a: Player, b: Player) {
-  return playerOverall(b.attributes) - playerOverall(a.attributes) || a.name.localeCompare(b.name);
+  return playerCardOverall(b) - playerCardOverall(a) || a.name.localeCompare(b.name);
 }
 
 export function FriendlyPanel({ racha, players }: { racha: Racha; players: Player[] }) {
@@ -509,7 +509,7 @@ function TeamCard({
   limit: number;
 }) {
   const average = roster.line.length
-    ? (roster.line.reduce((sum, player) => sum + playerOverall(player.attributes), 0) / roster.line.length).toFixed(2)
+    ? (roster.line.reduce((sum, player) => sum + playerCardOverall(player), 0) / roster.line.length).toFixed(2)
     : "—";
 
   return (
@@ -549,7 +549,7 @@ function RosterList({ players, empty, bench }: { players: Player[]; empty: strin
           <span>
             {player.name} <span className={styles.muted}>{player.position}</span>
           </span>
-          <b>{playerOverall(player.attributes).toFixed(1)}</b>
+          <b>{playerCardOverall(player).toFixed(1)}</b>
         </li>
       ))}
     </ul>

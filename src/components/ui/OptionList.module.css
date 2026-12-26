@@ -1,0 +1,93 @@
+.root {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+
+.label {
+  display: block;
+  font-size: 0.85rem;
+  margin: 0;
+  color: #d5cbba;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(18, 24, 22, 0.92);
+  color: #f4ede1;
+  cursor: pointer;
+  text-align: left;
+}
+
+.compact .trigger {
+  justify-content: center;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.caret {
+  opacity: 0.72;
+  font-size: 0.75rem;
+}
+
+.compact .caret {
+  display: none;
+}
+
+.list {
+  position: fixed;
+  z-index: 80;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #141c19;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  overflow: auto;
+}
+
+dialog .list {
+  position: absolute;
+  z-index: 5;
+}
+
+.compactList .option {
+  text-align: center;
+}
+
+.option {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #f4ede1;
+  text-align: left;
+  cursor: pointer;
+}
+
+.compact .option {
+  text-align: center;
+}
+
+.option:hover,
+.option:focus-visible {
+  background: rgba(227, 154, 99, 0.18);
+}
+
+.active {
+  background: rgba(227, 154, 99, 0.28);
+  color: #fff6ea;
+  font-weight: 700;
+}

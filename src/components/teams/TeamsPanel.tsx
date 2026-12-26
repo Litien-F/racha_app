@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { PlayerCardBox } from "@/components/player/PlayerCard";
 import { drawTeams, formatTeamsSummary, minFieldPlayers } from "@/domain/draw";
-import { playerOverall, type Player } from "@/domain/player";
+import { playerCardOverall, type Player } from "@/domain/player";
 import type { Racha } from "@/domain/racha";
 import styles from "./TeamsPanel.module.css";
 
@@ -112,18 +112,18 @@ export function TeamsPanel({ racha, players }: { racha: Racha; players: Player[]
             <div className={styles.head}>
               <h3>Time {index + 1}</h3>
               <span className={styles.muted}>
-                {team.length} na linha · Média {(team.reduce((sum, player) => sum + playerOverall(player.attributes), 0) / team.length).toFixed(2)}
+                {team.length} na linha · Média {(team.reduce((sum, player) => sum + playerCardOverall(player), 0) / team.length).toFixed(2)}
               </span>
             </div>
             <ul>
               {[...team]
-                .sort((a, b) => playerOverall(b.attributes) - playerOverall(a.attributes))
+                .sort((a, b) => playerCardOverall(b) - playerCardOverall(a))
                 .map((player) => (
                   <li key={player.id}>
                     <span>
                       {player.name} <span className={styles.muted}>{player.position}</span>
                     </span>
-                    <b>{playerOverall(player.attributes).toFixed(1)}</b>
+                    <b>{playerCardOverall(player).toFixed(1)}</b>
                   </li>
                 ))}
             </ul>

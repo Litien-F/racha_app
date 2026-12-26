@@ -2,7 +2,7 @@ import { jsonError, AppError } from "@/server/http/errors";
 import { requireRacha } from "@/server/http/requireRacha";
 import { detectImageType } from "@/server/images/detectImageType";
 import { preparePlayerPhoto } from "@/server/images/preparePlayerPhoto";
-import { findPlayerInRacha } from "@/server/repositories/playerRepository";
+import { findPlayerInRacha, markPlayerHasPhoto } from "@/server/repositories/playerRepository";
 import { assertRateLimit, clientKey } from "@/server/security/rateLimit";
 import { readPlayerPhoto, savePlayerPhoto } from "@/server/storage/playerPhotos";
 
@@ -56,7 +56,8 @@ export async function POST(
       declaredMime: file.type || detectImageType(bytes) || "",
     });
     await savePlayerPhoto(id, playerId, photo);
-    return Response.json({ player });
+    const saved = await markPlayerHasPhoto(id, playerId);
+    return Response.json({ player: saved });
   } catch (error) {
     return jsonError(error);
   }

@@ -7,7 +7,9 @@ import {
   PLAYER_ATTRS,
   POSITION_SHORT,
   cardTier,
-  playerOverall,
+  formatCardStat,
+  playerCardAttributes,
+  playerCardOverall,
   type Player,
   type PlayerAttributes,
   type PlayerPosition,
@@ -42,7 +44,8 @@ export function PlayerCard({
   onPhotoPointerMove?: (event: PointerEvent<HTMLDivElement>) => void;
   onPhotoPointerUp?: (event: PointerEvent<HTMLDivElement>) => void;
 }) {
-  const overall = playerOverall(player.attributes);
+  const attributes = playerCardAttributes(player);
+  const overall = playerCardOverall(player);
   const tier = cardTier(overall);
   const photoX = player.photoX ?? DEFAULT_PHOTO_X;
   const photoY = player.photoY ?? DEFAULT_PHOTO_Y;
@@ -95,7 +98,7 @@ export function PlayerCard({
             {LEFT.map((key) => (
               <div key={key}>
                 <span>{ATTR_MAP[key].short}</span>
-                <b>{player.attributes[key]}</b>
+                <b>{formatCardStat(attributes[key])}</b>
               </div>
             ))}
           </div>
@@ -103,7 +106,7 @@ export function PlayerCard({
             {RIGHT.map((key) => (
               <div key={key}>
                 <span>{ATTR_MAP[key].short}</span>
-                <b>{player.attributes[key]}</b>
+                <b>{formatCardStat(attributes[key])}</b>
               </div>
             ))}
           </div>
