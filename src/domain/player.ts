@@ -21,6 +21,15 @@ export const POSITION_SHORT: Record<PlayerPosition, string> = {
 
 export type PlayerAttributes = Record<PlayerAttrKey, number>;
 
+export const DEFAULT_PHOTO_X = 50;
+export const DEFAULT_PHOTO_Y = 50;
+
+export type PlayerVoteAverage = {
+  voteCount: number;
+  overall: number;
+  attributes: PlayerAttributes;
+};
+
 export type Player = {
   id: string;
   rachaId: string;
@@ -29,7 +38,15 @@ export type Player = {
   attributes: PlayerAttributes;
   confirmed: boolean;
   photoUrl: string;
+  photoX: number;
+  photoY: number;
+  voteAverage: PlayerVoteAverage | null;
 };
+
+export function clampPhotoFocus(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_PHOTO_X;
+  return Math.min(100, Math.max(0, Math.round(value * 10) / 10));
+}
 
 export function playerOverall(attributes: PlayerAttributes): number {
   const total =
@@ -43,4 +60,10 @@ export function cardTier(overall: number): "special" | "gold" {
 
 export function playerPhotoUrl(rachaId: string, playerId: string): string {
   return `/api/rachas/${rachaId}/players/${playerId}/photo`;
+}
+
+export function playerMatchesQuery(player: Pick<Player, "name" | "position">, query: string): boolean {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return true;
+  return player.name.toLowerCase().includes(needle) || player.position.toLowerCase().includes(needle);
 }

@@ -1,10 +1,14 @@
 import { ObjectId } from "mongodb";
 import { z } from "zod";
 import {
+  DEFAULT_PHOTO_X,
+  DEFAULT_PHOTO_Y,
   PLAYER_POSITIONS,
+  clampPhotoFocus,
   playerPhotoUrl,
   type Player,
   type PlayerPosition,
+  type PlayerVoteAverage,
 } from "@/domain/player";
 
 const attr = z.number().min(1).max(5);
@@ -21,9 +25,11 @@ const playerDocSchema = z.object({
   strength: attr,
   confirmed: z.boolean(),
   photoUrl: z.string().min(1),
+  photoX: z.number().min(0).max(100).optional(),
+  photoY: z.number().min(0).max(100).optional(),
 });
 
-export function mapPlayerDoc(doc: unknown): Player | null {
+export function mapPlayerDoc(doc: unknown, voteAverage: PlayerVoteAverage | null = null): Player | null {
   const parsed = playerDocSchema.safeParse(doc);
   if (!parsed.success) {
     return null;
@@ -46,5 +52,8 @@ export function mapPlayerDoc(doc: unknown): Player | null {
     },
     confirmed: parsed.data.confirmed,
     photoUrl: playerPhotoUrl(rachaId, id),
+    photoX: clampPhotoFocus(parsed.data.photoX ?? DEFAULT_PHOTO_X),
+    photoY: clampPhotoFocus(parsed.data.photoY ?? DEFAULT_PHOTO_Y),
+    voteAverage,
   };
 }

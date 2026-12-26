@@ -2,16 +2,29 @@
 
 **O que é:** cadastro e elenco. À esquerda o formulário de novo jogador; à direita os cards de todos os jogadores.
 
-**Quem acessa:** membros veem; administrador cadastra e edita.
+**Quem acessa:** membros veem; administrador cadastra, edita e exclui.
 
 **Cadastro:**
 - Nome (único no racha), posição (Goleiro, Defensor, Meia, Atacante).
 - 5 valências de 1 a 5: Ataque, Velocidade, Defesa, Técnica, Força. O overall é a média.
 - Foto obrigatória, por câmera ou arquivo (JPEG, PNG, WebP, até 5 MB). A prévia do card aparece antes de salvar.
+- A tela pede foto com o rosto centralizado. O enquadramento padrão fica centralizado; dá para arrastar a prévia e salvar o ajuste.
+
+**Elenco:**
+- Busca por nome ou posição.
+- Exclusão do jogador, com confirmação. A foto e os votos daquele jogador também saem.
 
 **Card:**
 - Carta premium 5:7: overall e posição no canto superior esquerdo, foto grande no centro, nome sobre a foto e atributos em duas colunas (ATA, DEF, FOR | VEL, TEC).
+- Os números do card são só leitura: não parecem campo e não abrem edição.
 - Especial: destaque, pela regra atual de overall alto (>= 3.4). Ouro: demais jogadores.
 - Confirmado/Ausente fica fora da carta e alterna a presença do dia.
+- Ao clicar no card, abre o detalhe: ajuste da posição da foto, salvar o jogador, votação e exclusão.
+
+**Votação:**
+- Estilo PES/FIFA: notas de 1 a 5 nas cinco valências.
+- Pede o nome do votante ou aceita voto anônimo.
+- Cada voto vai para a collection `playerVotes`.
+- A média já calculada fica em `playerVoteAverages`. A tela lê essa média; quando chega um voto novo, o servidor recalcula só aquele jogador e atualiza o registro.
 
 **Regras de segurança (versão real):** o servidor valida tipo real do arquivo, tamanho e remove metadados; a imagem fica em armazenamento externo e o banco guarda só a URL.

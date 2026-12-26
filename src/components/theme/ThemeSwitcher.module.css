@@ -5,11 +5,13 @@
   margin: 0;
   font-size: 0.85rem;
   color: #d5cbba;
+  cursor: pointer;
 }
 
 .select {
   width: auto;
-  min-height: 36px;
+  min-height: 44px;
+  cursor: pointer;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 10px;

@@ -3,4 +3,6 @@ export const COLLECTIONS = {
   players: "players",
   matches: "matches",
   videos: "videos",
+  playerVotes: "playerVotes",
+  playerVoteAverages: "playerVoteAverages",
 } as const;

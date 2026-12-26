@@ -33,6 +33,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       defense: form.get("defense"),
       technique: form.get("technique"),
       strength: form.get("strength"),
+      photoX: form.get("photoX") ?? undefined,
+      photoY: form.get("photoY") ?? undefined,
     });
     if (!parsed.success) {
       throw new AppError(parsed.error.issues[0]?.message || "Dados inválidos.", 400);
