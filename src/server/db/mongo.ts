@@ -46,6 +46,14 @@ export async function getDb(): Promise<Db> {
   return client.db(readMongoDbName());
 }
 
+export async function closeMongo(): Promise<void> {
+  const pending = globalForMongo.rachaMongoClient;
+  globalForMongo.rachaMongoClient = undefined;
+  if (!pending) return;
+  const client = await pending.catch(() => null);
+  await client?.close();
+}
+
 export async function pingMongo(): Promise<"ok" | "unconfigured" | "error"> {
   if (!process.env.MONGODB_URI?.trim()) {
     return "unconfigured";

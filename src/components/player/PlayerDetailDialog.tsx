@@ -26,14 +26,17 @@ export function PlayerDetailDialog({
   onClose,
   onSaved,
   onVoted,
+  onPhotoReplaced,
 }: {
   rachaId: string;
   player: Player;
   onClose: () => void;
   onSaved: () => void;
   onVoted: (average: PlayerVoteAverage) => void;
+  onPhotoReplaced: (photoUrl: string) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ x: number; y: number; photoX: number; photoY: number } | null>(null);
   const [photoX, setPhotoX] = useState(player.photoX);
   const [photoY, setPhotoY] = useState(player.photoY);
@@ -43,6 +46,8 @@ export function PlayerDetailDialog({
   const [average, setAverage] = useState<PlayerVoteAverage | null>(player.voteAverage);
   const [error, setError] = useState("");
   const [savingPhoto, setSavingPhoto] = useState(false);
+  const [replacingPhoto, setReplacingPhoto] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState(player.photoUrl);
   const [savingVote, setSavingVote] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -72,6 +77,40 @@ export function PlayerDetailDialog({
 
   function onPhotoPointerUp() {
     dragRef.current = null;
+  }
+
+  async function replacePhoto(file: File) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Use uma imagem JPEG, PNG ou WebP.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("A imagem deve ter no máximo 5 MB.");
+      return;
+    }
+
+    setReplacingPhoto(true);
+    setError("");
+    const form = new FormData();
+    form.set("photo", file);
+    try {
+      const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}/photo`, {
+        method: "POST",
+        body: form,
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        setError(data.error || "Não foi possível trocar a foto.");
+        return;
+      }
+      const nextUrl = `${player.photoUrl}?v=${Date.now()}`;
+      setPhotoUrl(nextUrl);
+      onPhotoReplaced(nextUrl);
+    } catch {
+      setError("Não foi possível trocar a foto.");
+    } finally {
+      setReplacingPhoto(false);
+    }
   }
 
   async function savePhoto() {
@@ -152,7 +191,7 @@ export function PlayerDetailDialog({
     }
   }
 
-  const draft = { ...player, photoX, photoY, voteAverage: average };
+  const draft = { ...player, photoUrl, photoX, photoY, voteAverage: average };
 
   return (
     <dialog ref={dialogRef} className={styles.dialog} aria-label={`Card de ${player.name}`} onClose={onClose}>
@@ -199,6 +238,25 @@ export function PlayerDetailDialog({
           <button type="button" className={styles.primary} onClick={savePhoto} disabled={savingPhoto}>
             {savingPhoto ? "Salvando..." : "Salvar jogador"}
           </button>
+          <button
+            type="button"
+            className={styles.smallBtn}
+            onClick={() => fileRef.current?.click()}
+            disabled={replacingPhoto}
+          >
+            {replacingPhoto ? "Enviando foto..." : "Trocar foto"}
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void replacePhoto(file);
+              event.target.value = "";
+            }}
+          />
 
           <form className={styles.voteForm} onSubmit={submitVote}>
             <h3>Votar neste jogador</h3>

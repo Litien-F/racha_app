@@ -26,4 +26,4 @@ Preencha `MONGODB_URI` no `.env.local`. Esse arquivo não entra no Git. Sem o ba
 
 ## Imagens
 
-O upload aceita só JPEG, PNG e WebP. O servidor confere o tipo real, recusa arquivo malicioso, limita 5 MB, remove metadados e grava só a URL no MongoDB. No ambiente local, o arquivo sanitizado fica em `.data/uploads`, fora do Git. No Vercel, esse disco é efêmero: a publicação precisa de armazenamento persistente de arquivos, mantendo apenas a URL no banco.
+O upload aceita só JPEG, PNG e WebP. O servidor confere o tipo real, recusa arquivo malicioso, limita 5 MB, remove metadados e grava só a URL no cadastro do jogador. O arquivo sanitizado fica na collection `playerPhotos` do MongoDB, para a foto continuar disponível no Vercel. Uma cópia local em `.data/uploads` pode existir no desenvolvimento e não entra no Git.

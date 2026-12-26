@@ -1,4 +1,6 @@
-import type { CSSProperties, PointerEvent, ReactNode } from "react";
+"use client";
+
+import { useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
   DEFAULT_PHOTO_X,
   DEFAULT_PHOTO_Y,
@@ -44,6 +46,8 @@ export function PlayerCard({
   const tier = cardTier(overall);
   const photoX = player.photoX ?? DEFAULT_PHOTO_X;
   const photoY = player.photoY ?? DEFAULT_PHOTO_Y;
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
+  const photoFailed = Boolean(player.photoUrl) && failedPhotoUrl === player.photoUrl;
   const photoStyle = {
     objectFit: "cover",
     objectPosition: `${photoX}% ${photoY}%`,
@@ -67,10 +71,17 @@ export function PlayerCard({
           onPointerUp={interactivePhoto ? onPhotoPointerUp : undefined}
           onPointerCancel={interactivePhoto ? onPhotoPointerUp : undefined}
         >
-          {player.photoUrl ? (
+          {player.photoUrl && !photoFailed ? (
             // Player photos are served by our API after sanitizing; next/image is unnecessary here.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={player.photoUrl} alt={`Foto de ${player.name}`} width={180} height={240} style={photoStyle} />
+            <img
+              src={player.photoUrl}
+              alt={`Foto de ${player.name}`}
+              width={180}
+              height={240}
+              style={photoStyle}
+              onError={() => setFailedPhotoUrl(player.photoUrl ?? null)}
+            />
           ) : (
             <svg className={styles.placeholder} viewBox="0 0 64 64" aria-hidden="true">
               <circle cx="32" cy="20" r="11" />
