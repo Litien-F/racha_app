@@ -103,6 +103,31 @@ export async function readPlayerPhoto(rachaId: string, playerId: string): Promis
   throw new AppError("Foto não encontrada.", 404);
 }
 
+export async function playerHasPhoto(rachaId: string, playerId: string): Promise<boolean> {
+  const collection = await photosCollection();
+  const doc = await collection.findOne(
+    {
+      rachaId: parseObjectId(rachaId, "Racha"),
+      playerId: parseObjectId(playerId, "Jogador"),
+    },
+    { projection: { _id: 1 } },
+  );
+  if (doc) return true;
+  return (await readLegacyPhoto(rachaId, playerId)) !== null;
+}
+
+export async function listPlayerIdsWithPhotos(rachaId: string): Promise<Set<string>> {
+  const collection = await photosCollection();
+  const docs = await collection
+    .find({ rachaId: parseObjectId(rachaId, "Racha") }, { projection: { playerId: 1 } })
+    .toArray();
+  const ids = new Set<string>();
+  for (const doc of docs) {
+    if (doc.playerId) ids.add(doc.playerId.toHexString());
+  }
+  return ids;
+}
+
 export async function deletePlayerPhoto(rachaId: string, playerId: string): Promise<void> {
   const collection = await photosCollection();
   await collection.deleteOne({

@@ -1,4 +1,4 @@
-import { playerOverall, type Player } from "@/domain/player";
+import { playerCardOverall, type Player } from "@/domain/player";
 
 export type DrawResult = {
   teams: Player[][];
@@ -24,7 +24,7 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 }
 
 function teamSum(team: Player[]): number {
-  return team.reduce((total, player) => total + playerOverall(player.attributes), 0);
+  return team.reduce((total, player) => total + playerCardOverall(player), 0);
 }
 
 export function minFieldPlayers(format: number): number {
@@ -36,7 +36,7 @@ export function drawTeams(list: Player[], perTeam: number, seed: number): DrawRe
   const teamCount = Math.max(2, Math.floor(list.length / perTeam));
   const teams: Player[][] = Array.from({ length: teamCount }, () => []);
   const pool = shuffle(list, random);
-  const playing = pool.slice(0, teamCount * perTeam).sort((a, b) => playerOverall(b.attributes) - playerOverall(a.attributes));
+  const playing = pool.slice(0, teamCount * perTeam).sort((a, b) => playerCardOverall(b) - playerCardOverall(a));
   const bench = pool.slice(teamCount * perTeam);
 
   for (const player of playing) {
@@ -55,7 +55,7 @@ export function drawTeams(list: Player[], perTeam: number, seed: number): DrawRe
 
     teams[hi].forEach((left, i) => {
       teams[lo].forEach((right, j) => {
-        const delta = playerOverall(left.attributes) - playerOverall(right.attributes);
+        const delta = playerCardOverall(left) - playerCardOverall(right);
         const nextGap = Math.abs(gap - 2 * delta);
         if (delta > 0 && nextGap < gap - 1e-9) {
           gap = nextGap;

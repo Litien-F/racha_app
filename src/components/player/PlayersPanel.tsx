@@ -8,6 +8,7 @@ import {
   PLAYER_POSITIONS,
   clampPhotoFocus,
   playerMatchesQuery,
+  playerNameTaken,
   type Player,
   type PlayerAttrKey,
   type PlayerAttributes,
@@ -15,6 +16,7 @@ import {
 } from "@/domain/player";
 import { PlayerCard, PlayerCardBox } from "@/components/player/PlayerCard";
 import { PlayerDetailDialog } from "@/components/player/PlayerDetailDialog";
+import { OptionList } from "@/components/ui/OptionList";
 import styles from "./PlayersPanel.module.css";
 
 const DEFAULT_ATTRS: PlayerAttributes = {
@@ -24,6 +26,9 @@ const DEFAULT_ATTRS: PlayerAttributes = {
   technique: 3,
   strength: 3,
 };
+
+const ATTR_OPTIONS = [1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: String(value) }));
+const POSITION_OPTIONS = PLAYER_POSITIONS.map((item) => ({ value: item, label: item }));
 
 export function PlayersPanel({ rachaId, players }: { rachaId: string; players: Player[] }) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -149,8 +154,8 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
       setError("Informe o nome do jogador.");
       return;
     }
-    if (!photoFile) {
-      setError("A foto é obrigatória: tire uma foto ou escolha um arquivo.");
+    if (playerNameTaken(roster, name)) {
+      setError("Já existe um jogador com esse nome neste racha.");
       return;
     }
 
@@ -166,7 +171,9 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
     form.set("strength", String(attributes.strength));
     form.set("photoX", String(photoX));
     form.set("photoY", String(photoY));
-    form.set("photo", photoFile);
+    if (photoFile) {
+      form.set("photo", photoFile);
+    }
 
     try {
       const response = await fetch(`/api/rachas/${rachaId}/players`, { method: "POST", body: form });
@@ -227,39 +234,36 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
           <label htmlFor="pn">Nome / apelido</label>
           <input id="pn" maxLength={30} autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} />
         </div>
-        <div>
-          <label htmlFor="pp">Posição</label>
-          <select id="pp" value={position} onChange={(event) => setPosition(event.target.value as PlayerPosition)}>
-            {PLAYER_POSITIONS.map((item) => (
-              <option key={item}>{item}</option>
-            ))}
-          </select>
-        </div>
+        <OptionList
+          id="pp"
+          label="Posição"
+          value={position}
+          options={POSITION_OPTIONS}
+          onChange={(value) => setPosition(value as PlayerPosition)}
+        />
         <div>
           <label>Valências (1 a 5)</label>
           <div className={styles.attrs}>
             {PLAYER_ATTRS.map((item) => (
-              <div key={item.key}>
-                <label htmlFor={`a-${item.key}`} title={item.label}>
-                  {item.short}
-                </label>
-                <input
-                  id={`a-${item.key}`}
-                  type="number"
-                  min={1}
-                  max={5}
-                  step={0.5}
-                  value={attributes[item.key]}
-                  aria-label={item.label}
-                  onChange={(event) => setAttr(item.key, event.target.value)}
-                />
-              </div>
+              <OptionList
+                key={item.key}
+                id={`a-${item.key}`}
+                label={item.short}
+                ariaLabel={item.label}
+                compact
+                value={String(attributes[item.key])}
+                options={ATTR_OPTIONS}
+                onChange={(value) => setAttr(item.key, value)}
+              />
             ))}
           </div>
         </div>
         <div>
-          <label>Foto do card (obrigatória)</label>
-          <p className={styles.hint}>Envie a foto com o rosto centralizado. Depois você pode arrastar a prévia para ajustar.</p>
+          <label>Foto do card (opcional)</label>
+          <p className={styles.hint}>
+            A foto pode ficar para depois. Ao clicar no card, dá para adicionar ou trocar a imagem e ajustar o
+            enquadramento.
+          </p>
           <div className={styles.photoActions}>
             <button type="button" className={styles.smallBtn} onClick={openCamera}>
               Tirar foto

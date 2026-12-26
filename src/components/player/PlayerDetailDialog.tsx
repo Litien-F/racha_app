@@ -4,12 +4,13 @@ import { FormEvent, PointerEvent, useEffect, useRef, useState } from "react";
 import {
   PLAYER_ATTRS,
   clampPhotoFocus,
+  playerPhotoUrl,
   type Player,
-  type PlayerAttrKey,
   type PlayerAttributes,
   type PlayerVoteAverage,
 } from "@/domain/player";
 import { PlayerCard } from "@/components/player/PlayerCard";
+import { OptionList } from "@/components/ui/OptionList";
 import styles from "./PlayersPanel.module.css";
 
 const DEFAULT_VOTE: PlayerAttributes = {
@@ -19,6 +20,8 @@ const DEFAULT_VOTE: PlayerAttributes = {
   technique: 3,
   strength: 3,
 };
+
+const ATTR_OPTIONS = [1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: String(value) }));
 
 export function PlayerDetailDialog({
   rachaId,
@@ -61,6 +64,7 @@ export function PlayerDetailDialog({
   }
 
   function onPhotoPointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (!photoUrl) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = { x: event.clientX, y: event.clientY, photoX, photoY };
   }
@@ -100,14 +104,14 @@ export function PlayerDetailDialog({
       });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) {
-        setError(data.error || "Não foi possível trocar a foto.");
+        setError(data.error || "Não foi possível salvar a foto.");
         return;
       }
-      const nextUrl = `${player.photoUrl}?v=${Date.now()}`;
+      const nextUrl = `${playerPhotoUrl(rachaId, player.id)}?v=${Date.now()}`;
       setPhotoUrl(nextUrl);
       onPhotoReplaced(nextUrl);
     } catch {
-      setError("Não foi possível trocar a foto.");
+      setError("Não foi possível salvar a foto.");
     } finally {
       setReplacingPhoto(false);
     }
@@ -205,7 +209,7 @@ export function PlayerDetailDialog({
         <div className={styles.preview}>
           <PlayerCard
             player={draft}
-            interactivePhoto
+            interactivePhoto={Boolean(photoUrl)}
             onPhotoPointerDown={onPhotoPointerDown}
             onPhotoPointerMove={onPhotoPointerMove}
             onPhotoPointerUp={onPhotoPointerUp}
@@ -213,7 +217,9 @@ export function PlayerDetailDialog({
         </div>
         <div className={styles.detailBody}>
           <p className={styles.hint}>
-            Envie a foto com o rosto centralizado. Se precisar, arraste a foto no card para enquadrar o rosto.
+            {photoUrl
+              ? "Envie a foto com o rosto centralizado. Se precisar, arraste a foto no card para enquadrar o rosto."
+              : "Este jogador ainda não tem foto. Adicione uma imagem para ela aparecer no card."}
           </p>
           <label className={styles.rangeLabel}>
             Horizontal
@@ -244,7 +250,7 @@ export function PlayerDetailDialog({
             onClick={() => fileRef.current?.click()}
             disabled={replacingPhoto}
           >
-            {replacingPhoto ? "Enviando foto..." : "Trocar foto"}
+            {replacingPhoto ? "Enviando foto..." : photoUrl ? "Trocar foto" : "Adicionar foto"}
           </button>
           <input
             ref={fileRef}
@@ -263,7 +269,7 @@ export function PlayerDetailDialog({
             <p className={styles.hint}>
               {average
                 ? `Média atual: ${average.overall.toFixed(1)} (${average.voteCount} ${average.voteCount === 1 ? "voto" : "votos"}).`
-                : "Ainda não há votos. A média aparece depois do primeiro voto."}
+                : "Ainda não há votos. O card mostra as notas iniciais até o primeiro voto."}
             </p>
             <label className={styles.checkLabel}>
               <input
@@ -287,26 +293,21 @@ export function PlayerDetailDialog({
             ) : null}
             <div className={styles.attrs}>
               {PLAYER_ATTRS.map((item) => (
-                <div key={item.key}>
-                  <label htmlFor={`vote-${item.key}`}>{item.short}</label>
-                  <select
-                    id={`vote-${item.key}`}
-                    value={voteAttrs[item.key]}
-                    aria-label={item.label}
-                    onChange={(event) =>
-                      setVoteAttrs((current) => ({
-                        ...current,
-                        [item.key]: Number(event.target.value) as PlayerAttributes[PlayerAttrKey],
-                      }))
-                    }
-                  >
-                    {[1, 2, 3, 4, 5].map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <OptionList
+                  key={item.key}
+                  id={`vote-${item.key}`}
+                  label={item.short}
+                  ariaLabel={item.label}
+                  compact
+                  value={String(voteAttrs[item.key])}
+                  options={ATTR_OPTIONS}
+                  onChange={(value) =>
+                    setVoteAttrs((current) => ({
+                      ...current,
+                      [item.key]: Number(value),
+                    }))
+                  }
+                />
               ))}
             </div>
             <button className={styles.primary} type="submit" disabled={savingVote}>

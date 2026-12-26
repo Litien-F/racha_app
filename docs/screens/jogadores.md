@@ -7,8 +7,10 @@
 **Cadastro:**
 - Nome (único no racha), posição (Goleiro, Defensor, Meia, Atacante).
 - 5 valências de 1 a 5: Ataque, Velocidade, Defesa, Técnica, Força. O overall é a média.
-- Foto obrigatória, por câmera ou arquivo (JPEG, PNG, WebP, até 5 MB). A prévia do card aparece antes de salvar.
+- No computador e no celular, posição e notas abrem uma lista própria da tela, no mesmo estilo da votação.
+- Foto opcional, por câmera ou arquivo (JPEG, PNG, WebP, até 5 MB). A prévia do card aparece antes de salvar. Sem foto, o card mostra o desenho padrão e a foto pode ser adicionada depois, ao clicar no card.
 - A tela pede foto com o rosto centralizado. O enquadramento padrão fica centralizado; dá para arrastar a prévia e salvar o ajuste.
+- Não é permitido cadastrar de novo um jogador com o mesmo nome neste racha.
 
 **Elenco:**
 - Busca por nome ou posição.
@@ -16,10 +18,12 @@
 
 **Card:**
 - Carta premium 5:7: overall e posição no canto superior esquerdo, foto grande no centro, nome sobre a foto e atributos em duas colunas (ATA, DEF, FOR | VEL, TEC).
+- Sem votos, o overall e cada campo mostram as notas informadas no cadastro.
+- Com votos, o overall e cada campo (força, técnica e os demais) mostram a média das votações.
 - Os números do card são só leitura: não parecem campo e não abrem edição.
 - Especial: destaque, pela regra atual de overall alto (>= 3.4). Ouro: demais jogadores.
 - Confirmado/Ausente fica fora da carta e alterna a presença do dia.
-- Ao clicar no card, abre o detalhe: ajuste da posição da foto, troca da foto, salvar o jogador, votação e exclusão.
+- Ao clicar no card, abre o detalhe: ajuste da posição da foto, adicionar ou trocar a foto, salvar o jogador, votação e exclusão.
 
 **Votação:**
 - Estilo PES/FIFA: notas de 1 a 5 nas cinco valências.

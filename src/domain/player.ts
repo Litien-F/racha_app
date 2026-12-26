@@ -37,7 +37,7 @@ export type Player = {
   position: PlayerPosition;
   attributes: PlayerAttributes;
   confirmed: boolean;
-  photoUrl: string;
+  photoUrl: string | null;
   photoX: number;
   photoY: number;
   voteAverage: PlayerVoteAverage | null;
@@ -52,6 +52,29 @@ export function playerOverall(attributes: PlayerAttributes): number {
   const total =
     attributes.attack + attributes.speed + attributes.defense + attributes.technique + attributes.strength;
   return total / 5;
+}
+
+export function playerCardAttributes(
+  player: Pick<Player, "attributes"> & { voteAverage?: PlayerVoteAverage | null },
+): PlayerAttributes {
+  return player.voteAverage?.attributes ?? player.attributes;
+}
+
+export function playerCardOverall(
+  player: Pick<Player, "attributes"> & { voteAverage?: PlayerVoteAverage | null },
+): number {
+  return player.voteAverage?.overall ?? playerOverall(player.attributes);
+}
+
+export function formatCardStat(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+export function playerNameTaken(players: Array<Pick<Player, "name">>, name: string): boolean {
+  const needle = name.trim().toLowerCase();
+  if (!needle) return false;
+  return players.some((player) => player.name.trim().toLowerCase() === needle);
 }
 
 export function cardTier(overall: number): "special" | "gold" {

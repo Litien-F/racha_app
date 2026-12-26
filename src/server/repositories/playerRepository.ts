@@ -11,6 +11,7 @@ import { getDb } from "@/server/db/mongo";
 import { AppError } from "@/server/http/errors";
 import { mapPlayerDoc } from "@/server/repositories/playerMapper";
 import { deleteVotesForPlayer, findVoteAverage, listVoteAveragesByRacha } from "@/server/repositories/voteRepository";
+import { listPlayerIdsWithPhotos, playerHasPhoto } from "@/server/storage/playerPhotos";
 import { parseObjectId } from "@/server/security/objectId";
 import type { CreatePlayerInput } from "@/server/validation/player";
 
@@ -55,9 +56,15 @@ export async function listPlayersByRacha(rachaId: string): Promise<Player[]> {
     .toArray();
 
   const averages = await listVoteAveragesByRacha(rachaId);
-  return docs
-    .map((doc) => mapPlayerDoc(doc, averages.get(doc._id.toHexString()) ?? null))
-    .filter((player): player is Player => player !== null);
+  const photoIds = await listPlayerIdsWithPhotos(rachaId);
+  const players: Player[] = [];
+  for (const doc of docs) {
+    const id = doc._id.toHexString();
+    const hasPhoto = photoIds.has(id) || (await playerHasPhoto(rachaId, id));
+    const player = mapPlayerDoc(doc, averages.get(id) ?? null, hasPhoto);
+    if (player) players.push(player);
+  }
+  return players;
 }
 
 export async function countPlayersByRacha(rachaId: string): Promise<number> {
@@ -80,15 +87,13 @@ export async function findPlayerInRacha(rachaId: string, playerId: string): Prom
   );
   if (!doc) return null;
   const average = await findVoteAverage(rachaId, playerId);
-  return mapPlayerDoc(doc, average);
+  return mapPlayerDoc(doc, average, await playerHasPhoto(rachaId, playerId));
 }
 
 export async function createPlayer(rachaId: string, input: CreatePlayerInput): Promise<Player> {
   const collection = await playersCollection();
   const rachaObjectId = parseObjectId(rachaId, "Racha");
   const playerId = new ObjectId();
-  const photoUrl = playerPhotoUrl(rachaId, playerId.toHexString());
-
   try {
     await collection.insertOne({
       _id: playerId,
@@ -102,7 +107,7 @@ export async function createPlayer(rachaId: string, input: CreatePlayerInput): P
       technique: input.technique,
       strength: input.strength,
       confirmed: true,
-      photoUrl,
+      photoUrl: null,
       photoX: clampPhotoFocus(input.photoX ?? DEFAULT_PHOTO_X),
       photoY: clampPhotoFocus(input.photoY ?? DEFAULT_PHOTO_Y),
       createdAt: new Date(),
@@ -141,7 +146,9 @@ export async function updatePlayerPresence(rachaId: string, playerId: string, co
     { returnDocument: "after", projection: PLAYER_PROJECTION },
   );
 
-  const player = result ? mapPlayerDoc(result, await findVoteAverage(rachaId, playerId)) : null;
+  const player = result
+    ? mapPlayerDoc(result, await findVoteAverage(rachaId, playerId), await playerHasPhoto(rachaId, playerId))
+    : null;
   if (!player) {
     throw new AppError("Jogador não encontrado neste racha.", 404);
   }
@@ -161,7 +168,26 @@ export async function updatePlayerPhotoFocus(
     { returnDocument: "after", projection: PLAYER_PROJECTION },
   );
 
-  const player = result ? mapPlayerDoc(result, await findVoteAverage(rachaId, playerId)) : null;
+  const player = result
+    ? mapPlayerDoc(result, await findVoteAverage(rachaId, playerId), await playerHasPhoto(rachaId, playerId))
+    : null;
+  if (!player) {
+    throw new AppError("Jogador não encontrado neste racha.", 404);
+  }
+  return player;
+}
+
+export async function markPlayerHasPhoto(rachaId: string, playerId: string): Promise<Player> {
+  const collection = await playersCollection();
+  const result = await collection.findOneAndUpdate(
+    { _id: parseObjectId(playerId, "Jogador"), rachaId: parseObjectId(rachaId, "Racha") },
+    { $set: { photoUrl: playerPhotoUrl(rachaId, playerId) } },
+    { returnDocument: "after", projection: PLAYER_PROJECTION },
+  );
+
+  const player = result
+    ? mapPlayerDoc(result, await findVoteAverage(rachaId, playerId), true)
+    : null;
   if (!player) {
     throw new AppError("Jogador não encontrado neste racha.", 404);
   }

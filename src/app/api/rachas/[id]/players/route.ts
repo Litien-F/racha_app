@@ -2,7 +2,12 @@ import { jsonError, AppError } from "@/server/http/errors";
 import { requireRacha } from "@/server/http/requireRacha";
 import { detectImageType } from "@/server/images/detectImageType";
 import { preparePlayerPhoto } from "@/server/images/preparePlayerPhoto";
-import { createPlayer, deletePlayerInRacha, listPlayersByRacha } from "@/server/repositories/playerRepository";
+import {
+  createPlayer,
+  deletePlayerInRacha,
+  listPlayersByRacha,
+  markPlayerHasPhoto,
+} from "@/server/repositories/playerRepository";
 import { assertRateLimit, clientKey } from "@/server/security/rateLimit";
 import { deletePlayerPhoto, savePlayerPhoto } from "@/server/storage/playerPhotos";
 import { createPlayerSchema } from "@/server/validation/player";
@@ -41,26 +46,27 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
 
     const file = form.get("photo");
-    if (!(file instanceof File)) {
-      throw new AppError("A foto é obrigatória: tire uma foto ou escolha um arquivo.", 400);
+    const hasPhoto = file instanceof File && file.size > 0;
+    const player = await createPlayer(id, parsed.data);
+
+    if (!hasPhoto) {
+      return Response.json({ player }, { status: 201 });
     }
 
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const photo = await preparePlayerPhoto({
-      bytes,
-      declaredMime: file.type || detectImageType(bytes) || "",
-    });
-
-    const player = await createPlayer(id, parsed.data);
     try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const photo = await preparePlayerPhoto({
+        bytes,
+        declaredMime: file.type || detectImageType(bytes) || "",
+      });
       await savePlayerPhoto(id, player.id, photo);
+      const saved = await markPlayerHasPhoto(id, player.id);
+      return Response.json({ player: saved }, { status: 201 });
     } catch (error) {
       await deletePlayerInRacha(id, player.id);
       await deletePlayerPhoto(id, player.id);
       throw error;
     }
-
-    return Response.json({ player }, { status: 201 });
   } catch (error) {
     return jsonError(error);
   }
