@@ -15,6 +15,7 @@
 
 **Elenco:**
 - Busca por nome ou posição.
+- Ausentar todos, com confirmação. No fim do racha, isso zera a presença para a próxima lista não herdar confirmações antigas.
 - Exclusão do jogador, com confirmação. A foto e os votos daquele jogador também saem.
 
 **Card:**
@@ -23,7 +24,7 @@
 - Com votos, o overall e cada campo (força, técnica e os demais) mostram a média das votações.
 - Os números do card são só leitura: não parecem campo e não abrem edição.
 - Especial: destaque, pela regra atual de overall alto (>= 3.4). Ouro: demais jogadores.
-- Confirmado/Ausente fica fora da carta e alterna a presença do dia.
+- Confirmado/Ausente fica fora da carta e alterna a presença do dia. O botão Ausentar todos marca o elenco inteiro como ausente.
 - Ao clicar no card, abre o detalhe: ajuste da posição da foto, adicionar ou trocar a foto, salvar o jogador, votação e exclusão.
 
 **Votação:**

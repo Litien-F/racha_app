@@ -155,6 +155,33 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
     }
   }
 
+  async function markEveryoneAbsent() {
+    if (!window.confirm("Marcar todos os jogadores como ausentes? Use isso no fim do racha, para a próxima lista começar sem confirmações antigas.")) {
+      return;
+    }
+    try {
+      const response = await fetch(`/api/rachas/${rachaId}/players`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmed: false }),
+      });
+      const data = (await response.json()) as { error?: string; players?: Player[] };
+      if (!response.ok) {
+        setError(data.error || "Não foi possível ausentar os jogadores.");
+        return;
+      }
+      if (data.players) {
+        setRoster(data.players);
+        setSelected((current) =>
+          current ? data.players?.find((player) => player.id === current.id) ?? current : current,
+        );
+      }
+      setError("");
+    } catch {
+      setError("Não foi possível ausentar os jogadores.");
+    }
+  }
+
   async function togglePresence(player: Player) {
     const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}`, {
       method: "PATCH",
@@ -272,6 +299,16 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
               Ouro
             </span>
           </div>
+          {roster.length > 0 ? (
+            <button
+              type="button"
+              className={styles.smallBtn}
+              onClick={() => void markEveryoneAbsent()}
+              disabled={roster.every((player) => !player.confirmed)}
+            >
+              Ausentar todos
+            </button>
+          ) : null}
         </div>
         <div>
           <label htmlFor="player-search">Pesquisar jogadores</label>
