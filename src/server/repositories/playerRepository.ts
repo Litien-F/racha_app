@@ -138,6 +138,15 @@ export async function deletePlayerInRacha(rachaId: string, playerId: string): Pr
   await deleteVotesForPlayer(rachaId, playerId);
 }
 
+export async function markAllPlayersAbsent(rachaId: string): Promise<number> {
+  const collection = await playersCollection();
+  const result = await collection.updateMany(
+    { rachaId: parseObjectId(rachaId, "Racha") },
+    { $set: { confirmed: false } },
+  );
+  return result.modifiedCount;
+}
+
 export async function updatePlayerPresence(rachaId: string, playerId: string, confirmed: boolean): Promise<Player> {
   const collection = await playersCollection();
   const result = await collection.findOneAndUpdate(

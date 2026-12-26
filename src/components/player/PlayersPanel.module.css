@@ -82,6 +82,14 @@
   font-weight: 600;
 }
 
+.smallBtn:disabled,
+.primary:disabled,
+.presence:disabled,
+.danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .danger {
   background: rgba(140, 70, 70, 0.22);
   border-color: rgba(196, 110, 110, 0.45);

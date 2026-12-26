@@ -6,11 +6,12 @@ import {
   createPlayer,
   deletePlayerInRacha,
   listPlayersByRacha,
+  markAllPlayersAbsent,
   markPlayerHasPhoto,
 } from "@/server/repositories/playerRepository";
 import { assertRateLimit, clientKey } from "@/server/security/rateLimit";
 import { deletePlayerPhoto, savePlayerPhoto } from "@/server/storage/playerPhotos";
-import { createPlayerSchema } from "@/server/validation/player";
+import { createPlayerSchema, updatePresenceSchema } from "@/server/validation/player";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -18,6 +19,26 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     await requireRacha(id);
     const players = await listPlayersByRacha(id);
     return Response.json({ players });
+  } catch (error) {
+    return jsonError(error);
+  }
+}
+
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    assertRateLimit(clientKey(request, "players-presence"), 20, 60_000);
+    const { id } = await params;
+    await requireRacha(id);
+
+    const body = await request.json().catch(() => null);
+    const parsed = updatePresenceSchema.safeParse(body);
+    if (!parsed.success || parsed.data.confirmed) {
+      throw new AppError("Informe que todos os jogadores devem ficar ausentes.", 400);
+    }
+
+    const updated = await markAllPlayersAbsent(id);
+    const players = await listPlayersByRacha(id);
+    return Response.json({ updated, players });
   } catch (error) {
     return jsonError(error);
   }
