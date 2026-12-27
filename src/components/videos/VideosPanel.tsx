@@ -43,8 +43,8 @@ export function VideosPanel({ rachaId, videos }: { rachaId: string; videos: Vide
         <div>
           <b>To The Box</b>
           <p className={styles.muted}>
-            No Safari, no Chrome e no Edge do celular, tenta abrir o app. Se não abrir, vai para a loja; se a loja também
-            não abrir, abre o login no navegador.
+            No iPhone, o Safari, o Chrome e o Edge abrem a App Store. No Android, o Chrome e o Edge tentam abrir o app e,
+            se não abrir, vão para a Play Store. Se a loja também não abrir, abre o login no navegador.
           </p>
         </div>
         <button type="button" className={styles.primary} onClick={openToTheBox}>
