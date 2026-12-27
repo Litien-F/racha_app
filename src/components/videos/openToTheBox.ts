@@ -1,10 +1,4 @@
-import {
-  TTB_PLAY_STORE,
-  TTB_WEB,
-  androidAppIntentUrl,
-  detectToTheBoxTarget,
-  storeUrlFor,
-} from "@/domain/toTheBox";
+import { planToTheBoxOpen } from "@/domain/toTheBox";
 
 function stillOnPage(left: boolean) {
   return !left && !document.hidden;
@@ -36,24 +30,16 @@ function openWithFallbacks(primaryUrl: string, fallbacks: string[], waitMs: numb
 }
 
 export function openToTheBox() {
-  const target = detectToTheBoxTarget(
+  const plan = planToTheBoxOpen(
     navigator.userAgent || "",
     navigator.platform || "",
     navigator.maxTouchPoints || 0,
   );
 
-  if (target === "android") {
-    // Sem esquema BROWSABLE público, o Chrome pode recusar a intent.
-    // A Play Store mostra Abrir quando o app já está instalado.
-    openWithFallbacks(androidAppIntentUrl(TTB_PLAY_STORE), [TTB_PLAY_STORE, TTB_WEB], 1600);
+  if (plan.kind === "tab") {
+    window.open(plan.url, "_blank", "noopener,noreferrer");
     return;
   }
 
-  if (target === "ios") {
-    // Não há esquema de URL público confiável. A App Store mostra Abrir se o app já estiver instalado.
-    openWithFallbacks(storeUrlFor("ios"), [TTB_WEB], 1600);
-    return;
-  }
-
-  window.open(TTB_WEB, "_blank", "noopener,noreferrer");
+  openWithFallbacks(plan.primary, plan.fallbacks, plan.waitMs);
 }
