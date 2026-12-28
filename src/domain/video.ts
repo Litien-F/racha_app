@@ -6,9 +6,6 @@ export type Video = {
   recordedAt: string;
 };
 
-export const TTB_WEB = "https://prod-tothebox.softbuilder.com.br/login/";
-export const TTB_ANDROID_PKG = "br.com.softbuilder.tothebox";
-
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isVideoDate(value: string): boolean {

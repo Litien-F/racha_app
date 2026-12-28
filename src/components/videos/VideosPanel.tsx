@@ -3,45 +3,14 @@
 import { FormEvent, useMemo, useState } from "react";
 import type { RankingRow } from "@/domain/ranking";
 import {
-  TTB_ANDROID_PKG,
-  TTB_WEB,
   formatVideoDate,
   localDateValue,
   uniqueSortedDates,
   videoMatchesQuery,
   type Video,
 } from "@/domain/video";
+import { openToTheBox } from "./openToTheBox";
 import styles from "./VideosPanel.module.css";
-
-function openToTheBox() {
-  const ua = navigator.userAgent || "";
-  const android = /Android/i.test(ua);
-  const ios = /iPhone|iPad|iPod/i.test(ua);
-
-  if (android) {
-    const fallback = encodeURIComponent(TTB_WEB);
-    window.location.href = `intent://#Intent;package=${TTB_ANDROID_PKG};action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=${fallback};end`;
-    return;
-  }
-
-  if (ios) {
-    let left = false;
-    const onHide = () => {
-      left = true;
-    };
-    document.addEventListener("visibilitychange", onHide, { once: true });
-    window.addEventListener("pagehide", onHide, { once: true });
-    window.location.href = "tothebox://";
-    window.setTimeout(() => {
-      if (!left && !document.hidden) {
-        window.location.href = TTB_WEB;
-      }
-    }, 1400);
-    return;
-  }
-
-  window.open(TTB_WEB, "_blank", "noopener,noreferrer");
-}
 
 function videosHref(rachaId: string, date: string) {
   return `/rachas/${rachaId}?tab=videos&date=${date}`;
@@ -136,7 +105,10 @@ export function VideosPanel({
       <div className={styles.ttb}>
         <div>
           <b>To The Box</b>
-          <p className={styles.muted}>Abre o app se estiver instalado. Senão, abre o login no navegador.</p>
+          <p className={styles.muted}>
+            No iPhone, o Safari, o Chrome e o Edge abrem a App Store. No Android, o Chrome e o Edge tentam abrir o app e,
+            se não abrir, vão para a Play Store. Se a loja também não abrir, abre o login no navegador.
+          </p>
         </div>
         <button type="button" className={styles.primary} onClick={openToTheBox}>
           Abrir To The Box
