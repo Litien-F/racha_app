@@ -71,85 +71,42 @@ export function formatCardStat(value: number): string {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }
 
-export const PLAYER_ATTR_MIN = 1;
-export const PLAYER_ATTR_MAX = 5;
-export const PLAYER_ATTR_STEP = 0.5;
+export const INITIAL_ATTR_MIN = 1;
+export const INITIAL_ATTR_MAX = 3;
+export const INITIAL_ATTR_STEP = 1;
+export const DEFAULT_INITIAL_ATTR = 3;
 
-export function formatAttrInput(value: number): string {
-  return Number.isInteger(value) ? String(value) : String(value).replace(".", ",");
+export function isInitialPlayerAttr(value: number): boolean {
+  return Number.isInteger(value) && value >= INITIAL_ATTR_MIN && value <= INITIAL_ATTR_MAX;
 }
 
-export function snapPlayerAttr(value: number): number {
-  if (!Number.isFinite(value)) return 3;
-  const snapped = Math.round(value / PLAYER_ATTR_STEP) * PLAYER_ATTR_STEP;
-  return Math.min(PLAYER_ATTR_MAX, Math.max(PLAYER_ATTR_MIN, snapped));
+export function parseInitialPlayerAttr(raw: unknown): number | null {
+  if (typeof raw === "number") {
+    return isInitialPlayerAttr(raw) ? raw : null;
+  }
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim();
+  if (!/^[1-3]$/.test(normalized)) return null;
+  return Number(normalized);
 }
 
-export function stepPlayerAttr(raw: string, direction: -1 | 1): string {
-  const parsed = parsePlayerAttr(raw);
-  const base = parsed ?? 3;
-  return formatAttrInput(snapPlayerAttr(base + direction * PLAYER_ATTR_STEP));
+export function clampInitialPlayerAttr(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_INITIAL_ATTR;
+  return Math.min(INITIAL_ATTR_MAX, Math.max(INITIAL_ATTR_MIN, Math.round(value)));
 }
 
-export function isAllowedAttrDraft(raw: string): boolean {
-  const value = raw.trim();
-  if (value === "") return true;
-  if (/^[1-5]$/.test(value)) return true;
-  if (/^[1-4][.,]$/.test(value)) return true;
-  if (/^[1-4][.,]5$/.test(value)) return true;
-  return false;
+export function stepInitialPlayerAttr(value: number, direction: -1 | 1): number {
+  return clampInitialPlayerAttr(value + direction * INITIAL_ATTR_STEP);
 }
 
-export function attrInputDefaults(attributes: PlayerAttributes): Record<PlayerAttrKey, string> {
-  return {
-    attack: formatAttrInput(attributes.attack),
-    speed: formatAttrInput(attributes.speed),
-    defense: formatAttrInput(attributes.defense),
-    technique: formatAttrInput(attributes.technique),
-    strength: formatAttrInput(attributes.strength),
-  };
-}
-
-export function parseAttrInputs(inputs: Record<PlayerAttrKey, string>): PlayerAttributes | null {
+export function parseInitialAttrInputs(attributes: PlayerAttributes): PlayerAttributes | null {
   const parsed = {} as PlayerAttributes;
   for (const item of PLAYER_ATTRS) {
-    const value = parsePlayerAttr(inputs[item.key]);
+    const value = parseInitialPlayerAttr(attributes[item.key]);
     if (value === null) return null;
     parsed[item.key] = value;
   }
   return parsed;
-}
-
-export function previewAttrInputs(
-  inputs: Record<PlayerAttrKey, string>,
-  fallback: PlayerAttributes,
-): PlayerAttributes {
-  const next = { ...fallback };
-  for (const item of PLAYER_ATTRS) {
-    const value = parsePlayerAttr(inputs[item.key]);
-    if (value !== null) next[item.key] = value;
-  }
-  return next;
-}
-
-export function parsePlayerAttr(raw: unknown): number | null {
-  if (typeof raw === "number") {
-    return isPlayerAttr(raw) ? raw : null;
-  }
-  if (typeof raw !== "string") return null;
-  const normalized = raw.trim().replace(",", ".");
-  if (!/^\d+(?:\.\d+)?$/.test(normalized)) return null;
-  const value = Number(normalized);
-  return isPlayerAttr(value) ? value : null;
-}
-
-export function isPlayerAttr(value: number): boolean {
-  return (
-    Number.isFinite(value) &&
-    value >= PLAYER_ATTR_MIN &&
-    value <= PLAYER_ATTR_MAX &&
-    Number.isInteger(value * 2)
-  );
 }
 
 export function playerNameTaken(players: Array<Pick<Player, "name">>, name: string): boolean {

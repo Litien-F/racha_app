@@ -7,12 +7,10 @@ import {
   DEFAULT_PHOTO_Y,
   PLAYER_ATTRS,
   PLAYER_POSITIONS,
-  attrInputDefaults,
   clampPhotoFocus,
-  parseAttrInputs,
+  parseInitialAttrInputs,
   playerMatchesQuery,
   playerNameTaken,
-  previewAttrInputs,
   type Player,
   type PlayerAttrKey,
   type PlayerAttributes,
@@ -45,7 +43,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
   const dragRef = useRef<{ x: number; y: number; photoX: number; photoY: number } | null>(null);
   const [name, setName] = useState("");
   const [position, setPosition] = useState<PlayerPosition>("Meia");
-  const [attrInputs, setAttrInputs] = useState(attrInputDefaults(DEFAULT_ATTRS));
+  const [attributes, setAttributes] = useState(DEFAULT_ATTRS);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoX, setPhotoX] = useState(DEFAULT_PHOTO_X);
@@ -64,15 +62,13 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
     [roster, query],
   );
 
-  const attributes = useMemo(() => previewAttrInputs(attrInputs, DEFAULT_ATTRS), [attrInputs]);
-
   const draft = useMemo(
     () => ({ name, position, attributes, photoUrl: photoPreview, photoX, photoY }),
     [name, position, attributes, photoPreview, photoX, photoY],
   );
 
-  function setAttr(key: PlayerAttrKey, value: string) {
-    setAttrInputs((current) => ({
+  function setAttr(key: PlayerAttrKey, value: number) {
+    setAttributes((current) => ({
       ...current,
       [key]: value,
     }));
@@ -125,9 +121,9 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
       setError("Já existe um jogador com esse nome neste racha.");
       return;
     }
-    const parsedAttrs = parseAttrInputs(attrInputs);
+    const parsedAttrs = parseInitialAttrInputs(attributes);
     if (!parsedAttrs) {
-      setError("As valências vão de 1 a 5, com passo de 0,5. Use vírgula ou ponto.");
+      setError("Confira as notas do jogador.");
       return;
     }
 
@@ -156,7 +152,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
       await response.json().catch(() => null);
       setName("");
       setPosition("Meia");
-      setAttrInputs(attrInputDefaults(DEFAULT_ATTRS));
+      setAttributes(DEFAULT_ATTRS);
       setPhotoFile(null);
       setPhotoX(DEFAULT_PHOTO_X);
       setPhotoY(DEFAULT_PHOTO_Y);
@@ -243,19 +239,16 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
           options={POSITION_OPTIONS}
           onChange={(value) => setPosition(value as PlayerPosition)}
         />
-        <div>
-          <label>Valências (1 a 5). Use − e + de 0,5 em 0,5, ou digite 1, 1,5, 2 ou 3,5.</label>
-          <div className={styles.attrs}>
-            {PLAYER_ATTRS.map((item) => (
-              <AttrScoreInput
-                key={item.key}
-                id={`a-${item.key}`}
-                label={item.short}
-                value={attrInputs[item.key]}
-                onChange={(value) => setAttr(item.key, value)}
-              />
-            ))}
-          </div>
+        <div className={styles.attrs}>
+          {PLAYER_ATTRS.map((item) => (
+            <AttrScoreInput
+              key={item.key}
+              id={`a-${item.key}`}
+              label={item.short}
+              value={attributes[item.key]}
+              onChange={(value) => setAttr(item.key, value)}
+            />
+          ))}
         </div>
         <div>
           <label>Foto do card (opcional)</label>

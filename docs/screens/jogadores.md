@@ -6,8 +6,8 @@
 
 **Cadastro:**
 - Nome (único no racha), posição (Goleiro, Defensor, Meia, Atacante).
-- 5 valências de 1 a 5, inclusive notas quebradas como 1, 1,5, 2 ou 3,5. Vírgula e ponto valem. O overall é a média.
-- No computador e no celular, a posição abre uma lista própria da tela. Cada nota tem − à esquerda e + à direita, dentro da caixa; cada clique soma ou tira 0,5. O campo só aceita valores de 0,5 em 0,5.
+- 5 valências com nota inicial inteira 1, 2 ou 3. O overall é a média.
+- No computador e no celular, a posição abre uma lista própria da tela. Cada nota tem − à esquerda e + à direita, dentro da caixa; cada clique soma ou tira 1. Menos não desce abaixo de 1. Mais não sobe acima de 3. Não há campo para digitar a nota.
 - Foto opcional, por câmera ou arquivo (JPEG, PNG, WebP, até 5 MB). A prévia do card aparece antes de salvar. Sem foto, o card mostra o desenho padrão e a foto pode ser adicionada depois, ao clicar no card.
 - No celular, a câmera abre na traseira e dá para trocar entre câmera frontal e traseira. A frontal é corrigida se vier invertida, e a foto salva acompanha o que aparece na prévia.
 - A tela pede foto com o rosto centralizado. O enquadramento padrão fica centralizado; dá para arrastar a prévia e salvar o ajuste.

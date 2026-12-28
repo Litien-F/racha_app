@@ -3,36 +3,23 @@ import { describe, it } from "node:test";
 import { createPlayerSchema, createVoteSchema, updatePhotoFocusSchema, updatePresenceSchema } from "./player";
 
 describe("createPlayerSchema", () => {
-  it("aceita jogador com valências de meio ponto", () => {
+  it("aceita jogador com notas inteiras 1, 2 ou 3", () => {
     const parsed = createPlayerSchema.parse({
       name: "  Caio  ",
       position: "Meia",
-      attack: "3.5",
-      speed: 4,
+      attack: "1",
+      speed: 2,
       defense: 3,
-      technique: 4.5,
-      strength: 3,
+      technique: "2",
+      strength: 1,
     });
     assert.equal(parsed.name, "Caio");
-    assert.equal(parsed.attack, 3.5);
+    assert.equal(parsed.attack, 1);
+    assert.equal(parsed.speed, 2);
+    assert.equal(parsed.defense, 3);
   });
 
-  it("aceita vírgula nas valências", () => {
-    const parsed = createPlayerSchema.parse({
-      name: "Caio",
-      position: "Meia",
-      attack: "1,5",
-      speed: "2",
-      defense: "3,5",
-      technique: "1.5",
-      strength: 4,
-    });
-    assert.equal(parsed.attack, 1.5);
-    assert.equal(parsed.defense, 3.5);
-    assert.equal(parsed.technique, 1.5);
-  });
-
-  it("recusa nome curto, posição inválida e valência fora do passo", () => {
+  it("recusa nome curto, posição inválida e nota fora de 1, 2 ou 3", () => {
     const base = {
       name: "Caio",
       position: "Meia",
@@ -45,6 +32,11 @@ describe("createPlayerSchema", () => {
     assert.equal(createPlayerSchema.safeParse({ ...base, name: "A" }).success, false);
     assert.equal(createPlayerSchema.safeParse({ ...base, position: "Ponta" }).success, false);
     assert.equal(createPlayerSchema.safeParse({ ...base, attack: 3.2 }).success, false);
+    assert.equal(createPlayerSchema.safeParse({ ...base, attack: 3.5 }).success, false);
+    assert.equal(createPlayerSchema.safeParse({ ...base, attack: "3,5" }).success, false);
+    assert.equal(createPlayerSchema.safeParse({ ...base, attack: "1.5" }).success, false);
+    assert.equal(createPlayerSchema.safeParse({ ...base, attack: 4 }).success, false);
+    assert.equal(createPlayerSchema.safeParse({ ...base, attack: 5 }).success, false);
   });
 });
 

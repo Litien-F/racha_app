@@ -1,13 +1,13 @@
 import { z } from "zod";
-import { parsePlayerAttr, PLAYER_POSITIONS } from "@/domain/player";
+import { parseInitialPlayerAttr, PLAYER_POSITIONS } from "@/domain/player";
 import { parseVoteAttr } from "@/domain/vote";
 
 const attrSchema = z.unknown().transform((value, ctx) => {
-  const parsed = parsePlayerAttr(value);
+  const parsed = parseInitialPlayerAttr(value);
   if (parsed === null) {
     ctx.addIssue({
       code: "custom",
-      message: "As valências vão de 1 a 5, com passo de 0,5. Use vírgula ou ponto.",
+      message: "Confira as notas do jogador.",
     });
     return z.NEVER;
   }
