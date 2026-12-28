@@ -233,7 +233,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
           onChange={(value) => setPosition(value as PlayerPosition)}
         />
         <div>
-          <label>Valências (1 a 5). Use 1, 1,5, 2 ou 3,5. Vírgula e ponto valem.</label>
+          <label>Valências (1 a 5). Use − e + de 0,5 em 0,5, ou digite 1, 1,5, 2 ou 3,5.</label>
           <div className={styles.attrs}>
             {PLAYER_ATTRS.map((item) => (
               <AttrScoreInput

@@ -71,8 +71,33 @@ export function formatCardStat(value: number): string {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }
 
+export const PLAYER_ATTR_MIN = 1;
+export const PLAYER_ATTR_MAX = 5;
+export const PLAYER_ATTR_STEP = 0.5;
+
 export function formatAttrInput(value: number): string {
   return Number.isInteger(value) ? String(value) : String(value).replace(".", ",");
+}
+
+export function snapPlayerAttr(value: number): number {
+  if (!Number.isFinite(value)) return 3;
+  const snapped = Math.round(value / PLAYER_ATTR_STEP) * PLAYER_ATTR_STEP;
+  return Math.min(PLAYER_ATTR_MAX, Math.max(PLAYER_ATTR_MIN, snapped));
+}
+
+export function stepPlayerAttr(raw: string, direction: -1 | 1): string {
+  const parsed = parsePlayerAttr(raw);
+  const base = parsed ?? 3;
+  return formatAttrInput(snapPlayerAttr(base + direction * PLAYER_ATTR_STEP));
+}
+
+export function isAllowedAttrDraft(raw: string): boolean {
+  const value = raw.trim();
+  if (value === "") return true;
+  if (/^[1-5]$/.test(value)) return true;
+  if (/^[1-4][.,]$/.test(value)) return true;
+  if (/^[1-4][.,]5$/.test(value)) return true;
+  return false;
 }
 
 export function attrInputDefaults(attributes: PlayerAttributes): Record<PlayerAttrKey, string> {
@@ -119,7 +144,12 @@ export function parsePlayerAttr(raw: unknown): number | null {
 }
 
 export function isPlayerAttr(value: number): boolean {
-  return Number.isFinite(value) && value >= 1 && value <= 5 && Number.isInteger(value * 2);
+  return (
+    Number.isFinite(value) &&
+    value >= PLAYER_ATTR_MIN &&
+    value <= PLAYER_ATTR_MAX &&
+    Number.isInteger(value * 2)
+  );
 }
 
 export function playerNameTaken(players: Array<Pick<Player, "name">>, name: string): boolean {
