@@ -6,4 +6,5 @@ export const COLLECTIONS = {
   playerVotes: "playerVotes",
   playerVoteAverages: "playerVoteAverages",
   playerPhotos: "playerPhotos",
+  teamDraws: "teamDraws",
 } as const;
