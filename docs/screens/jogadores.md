@@ -33,5 +33,6 @@
 - Pede o nome do votante ou aceita voto anônimo.
 - Cada voto vai para a collection `playerVotes`.
 - A média já calculada fica em `playerVoteAverages`. A tela lê essa média; quando chega um voto novo, o servidor recalcula só aquele jogador e atualiza o registro.
+- Depois que o voto é aceito, o detalhe fecha sozinho e o card da lista mostra a média nova. Se o voto falhar, o detalhe continua aberto e o botão Fechar segue no topo, visível e clicável, inclusive no celular.
 
 **Regras de segurança (versão real):** o servidor valida tipo real do arquivo, tamanho e remove metadados; a imagem sanitizada fica na collection `playerPhotos` e o cadastro do jogador guarda só a URL.

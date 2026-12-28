@@ -21,3 +21,4 @@ Referência visual: [protótipo clicável](../prototypes/index.html).
 - Ouro: demais jogadores.
 - Confirmado ou Ausente aparece fora da carta.
 - Clique no card abre detalhe, voto e ajuste da foto. Os números do card são só leitura.
+- Depois de um voto aceito, o detalhe fecha sozinho. O botão Fechar permanece no topo do detalhe.
