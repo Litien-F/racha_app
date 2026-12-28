@@ -1,12 +1,15 @@
 "use client";
 
 import { PointerEvent, useEffect, useRef, useState } from "react";
+import { useParams } from "next/navigation";
 import {
   clampPhotoFocus,
   playerPhotoUrl,
   type Player,
   type PlayerVoteAverage,
 } from "@/domain/player";
+import { resolveCurrentRachaId } from "@/domain/currentRacha";
+import { userFacingError } from "@/domain/userFacingError";
 import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard } from "@/components/player/PlayerCard";
 import styles from "./PlayersPanel.module.css";
@@ -24,6 +27,8 @@ export function PlayerDetailDialog({
   onSaved: () => void;
   onPhotoReplaced: (photoUrl: string) => void;
 }) {
+  const params = useParams<{ id: string }>();
+  const currentRachaId = resolveCurrentRachaId(params.id, player.rachaId || rachaId);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ x: number; y: number; photoX: number; photoY: number } | null>(null);
@@ -88,16 +93,16 @@ export function PlayerDetailDialog({
     const form = new FormData();
     form.set("photo", file);
     try {
-      const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}/photo`, {
+      const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}/photo`, {
         method: "POST",
         body: form,
       });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) {
-        setError(data.error || "Não foi possível salvar a foto.");
+        setError(userFacingError(data.error, "Não foi possível salvar a foto."));
         return;
       }
-      const nextUrl = `${playerPhotoUrl(rachaId, player.id)}?v=${Date.now()}`;
+      const nextUrl = `${playerPhotoUrl(currentRachaId, player.id)}?v=${Date.now()}`;
       setPhotoUrl(nextUrl);
       onPhotoReplaced(nextUrl);
     } catch {
@@ -111,14 +116,14 @@ export function PlayerDetailDialog({
     setSavingPhoto(true);
     setError("");
     try {
-      const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}`, {
+      const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ photoX, photoY }),
       });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) {
-        setError(data.error || "Não foi possível salvar a posição da foto.");
+        setError(userFacingError(data.error, "Não foi possível salvar a posição da foto."));
         return;
       }
       onSaved();
@@ -134,10 +139,10 @@ export function PlayerDetailDialog({
     setDeleting(true);
     setError("");
     try {
-      const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}`, { method: "DELETE" });
+      const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, { method: "DELETE" });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) {
-        setError(data.error || "Não foi possível excluir o jogador.");
+        setError(userFacingError(data.error, "Não foi possível excluir o jogador."));
         return;
       }
       onSaved();

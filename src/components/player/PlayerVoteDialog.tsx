@@ -1,7 +1,10 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useParams } from "next/navigation";
 import { PLAYER_ATTRS, type Player, type PlayerVoteAverage } from "@/domain/player";
+import { resolveCurrentRachaId } from "@/domain/currentRacha";
+import { userFacingError } from "@/domain/userFacingError";
 import { defaultVoteAttributes, voteBlockReason } from "@/domain/vote";
 import { VoteAttrStepper } from "@/components/player/VoteAttrStepper";
 import styles from "./PlayersPanel.module.css";
@@ -19,6 +22,8 @@ export function PlayerVoteDialog({
   onClose: () => void;
   onVoted: (average: PlayerVoteAverage) => void;
 }) {
+  const params = useParams<{ id: string }>();
+  const currentRachaId = resolveCurrentRachaId(params.id, player.rachaId || rachaId);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [voterPlayerId, setVoterPlayerId] = useState("");
   const [vote, setVote] = useState(defaultVoteAttributes);
@@ -45,12 +50,12 @@ export function PlayerVoteDialog({
     }
 
     let cancelled = false;
-    void fetch(`/api/rachas/${rachaId}/players/${player.id}/votes?voterPlayerId=${voterPlayerId}`)
+    void fetch(`/api/rachas/${currentRachaId}/players/${player.id}/votes?voterPlayerId=${voterPlayerId}`)
       .then(async (response) => {
         const data = (await response.json()) as { error?: string; alreadyVoted?: boolean };
         if (cancelled) return;
         if (!response.ok) {
-          setError(data.error || "Não foi possível conferir o voto.");
+          setError(userFacingError(data.error, "Não foi possível conferir o voto."));
           setVoteCheck({ voterId: voterPlayerId, alreadyVoted: false });
           return;
         }
@@ -67,7 +72,7 @@ export function PlayerVoteDialog({
     return () => {
       cancelled = true;
     };
-  }, [player.id, rachaId, voterPlayerId]);
+  }, [player.id, currentRachaId, voterPlayerId]);
 
   function close() {
     const active = document.activeElement;
@@ -93,7 +98,7 @@ export function PlayerVoteDialog({
     setError("");
     let voted = false;
     try {
-      const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}/votes`, {
+      const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}/votes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -103,7 +108,7 @@ export function PlayerVoteDialog({
       });
       const data = (await response.json()) as { error?: string; average?: PlayerVoteAverage };
       if (!response.ok) {
-        setError(data.error || "Não foi possível registrar o voto.");
+        setError(userFacingError(data.error, "Não foi possível registrar o voto."));
         if (response.status === 409) {
           setVoteCheck({ voterId: voterPlayerId, alreadyVoted: true });
         }
