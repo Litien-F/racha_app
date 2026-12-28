@@ -1,17 +1,17 @@
 import { z } from "zod";
-import { PLAYER_POSITIONS } from "@/domain/player";
+import { parsePlayerAttr, PLAYER_POSITIONS } from "@/domain/player";
 
-const attrSchema = z.coerce
-  .number()
-  .min(1, "As valências vão de 1 a 5.")
-  .max(5, "As valências vão de 1 a 5.")
-  .refine((value) => Number.isInteger(value * 2), "As valências usam passo de 0,5.");
-
-const voteAttrSchema = z.coerce
-  .number()
-  .int("O voto usa notas inteiras de 1 a 5.")
-  .min(1, "O voto vai de 1 a 5.")
-  .max(5, "O voto vai de 1 a 5.");
+const attrSchema = z.unknown().transform((value, ctx) => {
+  const parsed = parsePlayerAttr(value);
+  if (parsed === null) {
+    ctx.addIssue({
+      code: "custom",
+      message: "As valências vão de 1 a 5, com passo de 0,5. Use vírgula ou ponto.",
+    });
+    return z.NEVER;
+  }
+  return parsed;
+});
 
 const photoFocusSchema = z.coerce.number().min(0).max(100);
 
@@ -44,11 +44,11 @@ export const createVoteSchema = z
   .object({
     anonymous: z.boolean(),
     voterName: z.string().trim().max(30, "O nome deve ter no máximo 30 caracteres.").optional().nullable(),
-    attack: voteAttrSchema,
-    speed: voteAttrSchema,
-    defense: voteAttrSchema,
-    technique: voteAttrSchema,
-    strength: voteAttrSchema,
+    attack: attrSchema,
+    speed: attrSchema,
+    defense: attrSchema,
+    technique: attrSchema,
+    strength: attrSchema,
   })
   .superRefine((value, ctx) => {
     if (value.anonymous) return;

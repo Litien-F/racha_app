@@ -71,6 +71,57 @@ export function formatCardStat(value: number): string {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }
 
+export function formatAttrInput(value: number): string {
+  return Number.isInteger(value) ? String(value) : String(value).replace(".", ",");
+}
+
+export function attrInputDefaults(attributes: PlayerAttributes): Record<PlayerAttrKey, string> {
+  return {
+    attack: formatAttrInput(attributes.attack),
+    speed: formatAttrInput(attributes.speed),
+    defense: formatAttrInput(attributes.defense),
+    technique: formatAttrInput(attributes.technique),
+    strength: formatAttrInput(attributes.strength),
+  };
+}
+
+export function parseAttrInputs(inputs: Record<PlayerAttrKey, string>): PlayerAttributes | null {
+  const parsed = {} as PlayerAttributes;
+  for (const item of PLAYER_ATTRS) {
+    const value = parsePlayerAttr(inputs[item.key]);
+    if (value === null) return null;
+    parsed[item.key] = value;
+  }
+  return parsed;
+}
+
+export function previewAttrInputs(
+  inputs: Record<PlayerAttrKey, string>,
+  fallback: PlayerAttributes,
+): PlayerAttributes {
+  const next = { ...fallback };
+  for (const item of PLAYER_ATTRS) {
+    const value = parsePlayerAttr(inputs[item.key]);
+    if (value !== null) next[item.key] = value;
+  }
+  return next;
+}
+
+export function parsePlayerAttr(raw: unknown): number | null {
+  if (typeof raw === "number") {
+    return isPlayerAttr(raw) ? raw : null;
+  }
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim().replace(",", ".");
+  if (!/^\d+(?:\.\d+)?$/.test(normalized)) return null;
+  const value = Number(normalized);
+  return isPlayerAttr(value) ? value : null;
+}
+
+export function isPlayerAttr(value: number): boolean {
+  return Number.isFinite(value) && value >= 1 && value <= 5 && Number.isInteger(value * 2);
+}
+
 export function playerNameTaken(players: Array<Pick<Player, "name">>, name: string): boolean {
   const needle = name.trim().toLowerCase();
   if (!needle) return false;

@@ -7,6 +7,7 @@ import {
   playerCardAttributes,
   playerCardOverall,
   playerMatchesQuery,
+  parsePlayerAttr,
   playerNameTaken,
   playerOverall,
 } from "./player";
@@ -61,6 +62,17 @@ describe("card stats", () => {
     assert.equal(playerCardAttributes(player).attack, 5);
     assert.equal(playerCardOverall(player), 4.2);
     assert.equal(formatCardStat(3.67), "3.7");
+    assert.equal(formatCardStat(1.5), "1.5");
+    assert.equal(formatCardStat(1.75), "1.8");
+  });
+
+  it("lê notas com vírgula ou ponto", () => {
+    assert.equal(parsePlayerAttr("1"), 1);
+    assert.equal(parsePlayerAttr("1,5"), 1.5);
+    assert.equal(parsePlayerAttr("1.5"), 1.5);
+    assert.equal(parsePlayerAttr("3,5"), 3.5);
+    assert.equal(parsePlayerAttr("3.2"), null);
+    assert.equal(parsePlayerAttr("0,5"), null);
   });
 
   it("reconhece nome repetido sem diferenciar maiúsculas", () => {

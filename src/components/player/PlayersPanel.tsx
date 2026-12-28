@@ -6,14 +6,18 @@ import {
   DEFAULT_PHOTO_Y,
   PLAYER_ATTRS,
   PLAYER_POSITIONS,
+  attrInputDefaults,
   clampPhotoFocus,
+  parseAttrInputs,
   playerMatchesQuery,
   playerNameTaken,
+  previewAttrInputs,
   type Player,
   type PlayerAttrKey,
   type PlayerAttributes,
   type PlayerPosition,
 } from "@/domain/player";
+import { AttrScoreInput } from "@/components/player/AttrScoreInput";
 import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard, PlayerCardBox } from "@/components/player/PlayerCard";
 import { PlayerDetailDialog } from "@/components/player/PlayerDetailDialog";
@@ -28,7 +32,6 @@ const DEFAULT_ATTRS: PlayerAttributes = {
   strength: 3,
 };
 
-const ATTR_OPTIONS = [1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: String(value) }));
 const POSITION_OPTIONS = PLAYER_POSITIONS.map((item) => ({ value: item, label: item }));
 
 export function PlayersPanel({ rachaId, players }: { rachaId: string; players: Player[] }) {
@@ -36,7 +39,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
   const dragRef = useRef<{ x: number; y: number; photoX: number; photoY: number } | null>(null);
   const [name, setName] = useState("");
   const [position, setPosition] = useState<PlayerPosition>("Meia");
-  const [attributes, setAttributes] = useState<PlayerAttributes>(DEFAULT_ATTRS);
+  const [attrInputs, setAttrInputs] = useState(attrInputDefaults(DEFAULT_ATTRS));
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoX, setPhotoX] = useState(DEFAULT_PHOTO_X);
@@ -53,16 +56,17 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
     [roster, query],
   );
 
+  const attributes = useMemo(() => previewAttrInputs(attrInputs, DEFAULT_ATTRS), [attrInputs]);
+
   const draft = useMemo(
     () => ({ name, position, attributes, photoUrl: photoPreview, photoX, photoY }),
     [name, position, attributes, photoPreview, photoX, photoY],
   );
 
   function setAttr(key: PlayerAttrKey, value: string) {
-    const parsed = Number(value);
-    setAttributes((current) => ({
+    setAttrInputs((current) => ({
       ...current,
-      [key]: Number.isFinite(parsed) ? parsed : current[key],
+      [key]: value,
     }));
   }
 
@@ -113,17 +117,22 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
       setError("Já existe um jogador com esse nome neste racha.");
       return;
     }
+    const parsedAttrs = parseAttrInputs(attrInputs);
+    if (!parsedAttrs) {
+      setError("As valências vão de 1 a 5, com passo de 0,5. Use vírgula ou ponto.");
+      return;
+    }
 
     setSaving(true);
     setError("");
     const form = new FormData();
     form.set("name", name.trim());
     form.set("position", position);
-    form.set("attack", String(attributes.attack));
-    form.set("speed", String(attributes.speed));
-    form.set("defense", String(attributes.defense));
-    form.set("technique", String(attributes.technique));
-    form.set("strength", String(attributes.strength));
+    form.set("attack", String(parsedAttrs.attack));
+    form.set("speed", String(parsedAttrs.speed));
+    form.set("defense", String(parsedAttrs.defense));
+    form.set("technique", String(parsedAttrs.technique));
+    form.set("strength", String(parsedAttrs.strength));
     form.set("photoX", String(photoX));
     form.set("photoY", String(photoY));
     if (photoFile) {
@@ -139,7 +148,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
       }
       setName("");
       setPosition("Meia");
-      setAttributes(DEFAULT_ATTRS);
+      setAttrInputs(attrInputDefaults(DEFAULT_ATTRS));
       setPhotoFile(null);
       setPhotoX(DEFAULT_PHOTO_X);
       setPhotoY(DEFAULT_PHOTO_Y);
@@ -224,17 +233,14 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
           onChange={(value) => setPosition(value as PlayerPosition)}
         />
         <div>
-          <label>Valências (1 a 5)</label>
+          <label>Valências (1 a 5). Use 1, 1,5, 2 ou 3,5. Vírgula e ponto valem.</label>
           <div className={styles.attrs}>
             {PLAYER_ATTRS.map((item) => (
-              <OptionList
+              <AttrScoreInput
                 key={item.key}
                 id={`a-${item.key}`}
                 label={item.short}
-                ariaLabel={item.label}
-                compact
-                value={String(attributes[item.key])}
-                options={ATTR_OPTIONS}
+                value={attrInputs[item.key]}
                 onChange={(value) => setAttr(item.key, value)}
               />
             ))}

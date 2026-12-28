@@ -17,6 +17,21 @@ describe("createPlayerSchema", () => {
     assert.equal(parsed.attack, 3.5);
   });
 
+  it("aceita vírgula nas valências", () => {
+    const parsed = createPlayerSchema.parse({
+      name: "Caio",
+      position: "Meia",
+      attack: "1,5",
+      speed: "2",
+      defense: "3,5",
+      technique: "1.5",
+      strength: 4,
+    });
+    assert.equal(parsed.attack, 1.5);
+    assert.equal(parsed.defense, 3.5);
+    assert.equal(parsed.technique, 1.5);
+  });
+
   it("recusa nome curto, posição inválida e valência fora do passo", () => {
     const base = {
       name: "Caio",
@@ -55,8 +70,23 @@ describe("createVoteSchema", () => {
     assert.equal(createVoteSchema.parse({ anonymous: false, voterName: "  Ana  ", ...attrs }).voterName, "Ana");
   });
 
+  it("aceita notas quebradas com vírgula ou ponto", () => {
+    const parsed = createVoteSchema.parse({
+      anonymous: true,
+      attack: "1,5",
+      speed: "2",
+      defense: "3.5",
+      technique: 1,
+      strength: "2,5",
+    });
+    assert.equal(parsed.attack, 1.5);
+    assert.equal(parsed.defense, 3.5);
+    assert.equal(parsed.strength, 2.5);
+  });
+
   it("exige nome quando o voto não é anônimo", () => {
     assert.equal(createVoteSchema.safeParse({ anonymous: false, voterName: "", ...attrs }).success, false);
     assert.equal(createVoteSchema.safeParse({ anonymous: false, ...attrs, attack: 6 }).success, false);
+    assert.equal(createVoteSchema.safeParse({ anonymous: true, ...attrs, attack: "3,2" }).success, false);
   });
 });

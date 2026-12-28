@@ -16,7 +16,7 @@ export function RachaShell({ racha, tab, playerCount, children }: RachaShellProp
   return (
     <div className={styles.wrap}>
       <header className={styles.topbar}>
-        <span className={styles.brand}>Racha App</span>
+        <span className={styles.brand}>Nosso Racha</span>
         <div className={styles.actions}>
           <ThemeSwitcher />
           <Link href="/" className={styles.back}>
