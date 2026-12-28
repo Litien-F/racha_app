@@ -10,6 +10,8 @@ import {
   parsePlayerAttr,
   playerNameTaken,
   playerOverall,
+  isAllowedAttrDraft,
+  stepPlayerAttr,
 } from "./player";
 
 describe("playerOverall", () => {
@@ -72,7 +74,29 @@ describe("card stats", () => {
     assert.equal(parsePlayerAttr("1.5"), 1.5);
     assert.equal(parsePlayerAttr("3,5"), 3.5);
     assert.equal(parsePlayerAttr("3.2"), null);
+    assert.equal(parsePlayerAttr("3,3"), null);
     assert.equal(parsePlayerAttr("0,5"), null);
+  });
+
+  it("anda de 0,5 em 0,5 e trava em 1 e 5", () => {
+    assert.equal(stepPlayerAttr("3", 1), "3,5");
+    assert.equal(stepPlayerAttr("3,5", 1), "4");
+    assert.equal(stepPlayerAttr("3", -1), "2,5");
+    assert.equal(stepPlayerAttr("1", -1), "1");
+    assert.equal(stepPlayerAttr("5", 1), "5");
+    assert.equal(stepPlayerAttr("3.5", -1), "3");
+  });
+
+  it("não aceita rascunho fora do passo de 0,5", () => {
+    assert.equal(isAllowedAttrDraft("3"), true);
+    assert.equal(isAllowedAttrDraft("3,"), true);
+    assert.equal(isAllowedAttrDraft("3,5"), true);
+    assert.equal(isAllowedAttrDraft("3.5"), true);
+    assert.equal(isAllowedAttrDraft("3,3"), false);
+    assert.equal(isAllowedAttrDraft("3.3"), false);
+    assert.equal(isAllowedAttrDraft("3.2"), false);
+    assert.equal(isAllowedAttrDraft("6"), false);
+    assert.equal(isAllowedAttrDraft("0"), false);
   });
 
   it("reconhece nome repetido sem diferenciar maiúsculas", () => {

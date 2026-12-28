@@ -286,7 +286,7 @@ export function PlayerDetailDialog({
               {average
                 ? `Média atual: ${average.overall.toFixed(1)} (${average.voteCount} ${average.voteCount === 1 ? "voto" : "votos"}).`
                 : "Ainda não há votos. O card mostra as notas iniciais até o primeiro voto."}{" "}
-              Notas de 1 a 5, como 1, 1,5, 2 ou 3,5. Vírgula e ponto valem.
+              Notas de 1 a 5. Use − e + de 0,5 em 0,5, ou digite 1, 1,5, 2 ou 3,5.
             </p>
             <label className={styles.checkLabel}>
               <input
