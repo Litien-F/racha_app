@@ -12,12 +12,10 @@
 }
 
 .panel {
-  background-color: #2a3833;
-  background-image: none;
-  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 16px;
   padding: 18px;
-  box-shadow: var(--card-shadow);
 }
 
 .panel h2,
@@ -40,8 +38,8 @@
 .search,
 .voterSelect {
   width: 100%;
-  background: var(--field);
-  border: 1px solid var(--field-border);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 10px;
   padding: 10px 12px;
   min-height: 44px;
@@ -78,8 +76,8 @@
   align-items: stretch;
   width: 100%;
   min-height: 44px;
-  background: var(--field);
-  border: 1px solid var(--field-border);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -92,7 +90,7 @@
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: #24302c;
+  background: rgba(255, 255, 255, 0.08);
   color: #f4ede1;
   font-size: 1.35rem;
   line-height: 1;
@@ -134,8 +132,8 @@
   min-height: 44px;
   padding: 8px 12px;
   border-radius: 10px;
-  border: 1px solid var(--card-border);
-  background: #24302c;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
   color: #f4ede1;
   cursor: pointer;
 }
@@ -156,8 +154,8 @@
 }
 
 .danger {
-  background: #3a2424;
-  border-color: rgba(196, 110, 110, 0.55);
+  background: rgba(140, 70, 70, 0.22);
+  border-color: rgba(196, 110, 110, 0.45);
   color: #f0d0d0;
 }
 
@@ -231,30 +229,28 @@
 }
 
 .presence[aria-pressed="true"] {
-  background: #1e3a28;
-  border-color: rgba(110, 176, 120, 0.7);
+  background: rgba(74, 140, 86, 0.22);
+  border-color: rgba(110, 176, 120, 0.55);
   color: #d7f0db;
   font-weight: 600;
 }
 
 .presence[aria-pressed="false"] {
-  background: #3a2424;
-  border-color: rgba(196, 110, 110, 0.55);
+  background: rgba(140, 70, 70, 0.16);
+  border-color: rgba(196, 110, 110, 0.4);
   color: #f0d0d0;
 }
 
 .dialog {
-  border: 1px solid var(--card-border);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 16px;
-  background-color: #2a3833;
-  background-image: none;
+  background: #101614;
   color: #f4ede1;
   padding: 18px;
   width: min(720px, 94vw);
   max-height: 92vh;
   max-height: 92dvh;
   overflow: auto;
-  box-shadow: var(--card-shadow);
 }
 
 .detailDialog {
