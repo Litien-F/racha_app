@@ -6,8 +6,8 @@
 
 **Cadastro:**
 - Nome (único no racha), posição (Goleiro, Defensor, Meia, Atacante).
-- 5 valências de 1 a 5: Ataque, Velocidade, Defesa, Técnica, Força. O overall é a média.
-- No computador e no celular, posição e notas abrem uma lista própria da tela, no mesmo estilo da votação.
+- 5 valências de 1 a 5, inclusive notas quebradas como 1, 1,5, 2 ou 3,5. Vírgula e ponto valem. O overall é a média.
+- No computador e no celular, a posição abre uma lista própria da tela. As notas são digitadas.
 - Foto opcional, por câmera ou arquivo (JPEG, PNG, WebP, até 5 MB). A prévia do card aparece antes de salvar. Sem foto, o card mostra o desenho padrão e a foto pode ser adicionada depois, ao clicar no card.
 - No celular, a câmera abre na traseira e dá para trocar entre câmera frontal e traseira. A frontal é corrigida se vier invertida, e a foto salva acompanha o que aparece na prévia.
 - A tela pede foto com o rosto centralizado. O enquadramento padrão fica centralizado; dá para arrastar a prévia e salvar o ajuste.
@@ -28,7 +28,8 @@
 - Ao clicar no card, abre o detalhe: ajuste da posição da foto, adicionar ou trocar a foto, salvar o jogador, votação e exclusão.
 
 **Votação:**
-- Estilo PES/FIFA: notas de 1 a 5 nas cinco valências.
+- Estilo PES/FIFA: notas de 1 a 5 nas cinco valências, inclusive quebradas como 1,5 ou 3,5, com vírgula ou ponto.
+- A média de cada campo e o overall aceitam decimais e aparecem no card da listagem.
 - Pede o nome do votante ou aceita voto anônimo.
 - Cada voto vai para a collection `playerVotes`.
 - A média já calculada fica em `playerVoteAverages`. A tela lê essa média; quando chega um voto novo, o servidor recalcula só aquele jogador e atualiza o registro.

@@ -56,6 +56,10 @@
   text-align: center;
 }
 
+.attrInput {
+  text-align: center;
+}
+
 .photoActions {
   display: flex;
   gap: 8px;

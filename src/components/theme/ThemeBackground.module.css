@@ -29,11 +29,6 @@
   background-position: center center;
 }
 
-:global(html[data-theme="aura"]) .photo {
-  background-image: url("/themes/aura.jpg");
-  background-position: center center;
-}
-
 .vignette {
   position: absolute;
   inset: 0;

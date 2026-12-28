@@ -3,15 +3,17 @@
 import { FormEvent, PointerEvent, useEffect, useRef, useState } from "react";
 import {
   PLAYER_ATTRS,
+  attrInputDefaults,
   clampPhotoFocus,
+  parseAttrInputs,
   playerPhotoUrl,
   type Player,
   type PlayerAttributes,
   type PlayerVoteAverage,
 } from "@/domain/player";
+import { AttrScoreInput } from "@/components/player/AttrScoreInput";
 import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard } from "@/components/player/PlayerCard";
-import { OptionList } from "@/components/ui/OptionList";
 import styles from "./PlayersPanel.module.css";
 
 const DEFAULT_VOTE: PlayerAttributes = {
@@ -21,8 +23,6 @@ const DEFAULT_VOTE: PlayerAttributes = {
   technique: 3,
   strength: 3,
 };
-
-const ATTR_OPTIONS = [1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: String(value) }));
 
 export function PlayerDetailDialog({
   rachaId,
@@ -44,7 +44,7 @@ export function PlayerDetailDialog({
   const dragRef = useRef<{ x: number; y: number; photoX: number; photoY: number } | null>(null);
   const [photoX, setPhotoX] = useState(player.photoX);
   const [photoY, setPhotoY] = useState(player.photoY);
-  const [voteAttrs, setVoteAttrs] = useState<PlayerAttributes>(DEFAULT_VOTE);
+  const [voteInputs, setVoteInputs] = useState(attrInputDefaults(DEFAULT_VOTE));
   const [anonymous, setAnonymous] = useState(false);
   const [voterName, setVoterName] = useState("");
   const [average, setAverage] = useState<PlayerVoteAverage | null>(player.voteAverage);
@@ -147,6 +147,11 @@ export function PlayerDetailDialog({
       setError("Informe o nome do votante ou escolha voto anônimo.");
       return;
     }
+    const parsedVote = parseAttrInputs(voteInputs);
+    if (!parsedVote) {
+      setError("As notas vão de 1 a 5, com passo de 0,5. Use vírgula ou ponto.");
+      return;
+    }
     setSavingVote(true);
     setError("");
     try {
@@ -156,7 +161,7 @@ export function PlayerDetailDialog({
         body: JSON.stringify({
           anonymous,
           voterName: anonymous ? null : voterName,
-          ...voteAttrs,
+          ...parsedVote,
         }),
       });
       const data = (await response.json()) as { error?: string; average?: PlayerVoteAverage };
@@ -170,7 +175,7 @@ export function PlayerDetailDialog({
       }
       setVoterName("");
       setAnonymous(false);
-      setVoteAttrs(DEFAULT_VOTE);
+      setVoteInputs(attrInputDefaults(DEFAULT_VOTE));
     } catch {
       setError("Não foi possível registrar o voto.");
     } finally {
@@ -280,7 +285,8 @@ export function PlayerDetailDialog({
             <p className={styles.hint}>
               {average
                 ? `Média atual: ${average.overall.toFixed(1)} (${average.voteCount} ${average.voteCount === 1 ? "voto" : "votos"}).`
-                : "Ainda não há votos. O card mostra as notas iniciais até o primeiro voto."}
+                : "Ainda não há votos. O card mostra as notas iniciais até o primeiro voto."}{" "}
+              Notas de 1 a 5, como 1, 1,5, 2 ou 3,5. Vírgula e ponto valem.
             </p>
             <label className={styles.checkLabel}>
               <input
@@ -304,18 +310,15 @@ export function PlayerDetailDialog({
             ) : null}
             <div className={styles.attrs}>
               {PLAYER_ATTRS.map((item) => (
-                <OptionList
+                <AttrScoreInput
                   key={item.key}
                   id={`vote-${item.key}`}
                   label={item.short}
-                  ariaLabel={item.label}
-                  compact
-                  value={String(voteAttrs[item.key])}
-                  options={ATTR_OPTIONS}
+                  value={voteInputs[item.key]}
                   onChange={(value) =>
-                    setVoteAttrs((current) => ({
+                    setVoteInputs((current) => ({
                       ...current,
-                      [item.key]: Number(value),
+                      [item.key]: value,
                     }))
                   }
                 />

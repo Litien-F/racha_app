@@ -2,23 +2,10 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { OptionList } from "@/components/ui/OptionList";
+import { THEMES, isTheme, normalizeTheme, type ThemeId } from "@/components/theme/themes";
 import styles from "./ThemeSwitcher.module.css";
 
-const THEMES = [
-  { id: "stadium", label: "Stadium" },
-  { id: "ceara", label: "Ceará" },
-  { id: "fortaleza", label: "Fortaleza" },
-  { id: "jesus", label: "JESUS" },
-  { id: "aura", label: "AURA" },
-] as const;
-
-type ThemeId = (typeof THEMES)[number]["id"];
-
 const listeners = new Set<() => void>();
-
-function isTheme(value: string): value is ThemeId {
-  return THEMES.some((theme) => theme.id === value);
-}
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -29,7 +16,11 @@ function subscribe(listener: () => void) {
 
 function readTheme(): ThemeId {
   const stored = window.localStorage.getItem("racha-theme");
-  return stored && isTheme(stored) ? stored : "stadium";
+  const theme = normalizeTheme(stored);
+  if (stored !== theme) {
+    window.localStorage.setItem("racha-theme", theme);
+  }
+  return theme;
 }
 
 function emitTheme() {
@@ -54,7 +45,6 @@ export function ThemeSwitcher() {
     <div className={styles.label}>
       <OptionList
         id="theme-switcher"
-        label="Tema"
         ariaLabel="Tema visual"
         value={theme}
         options={THEMES.map((item) => ({ value: item.id, label: item.label }))}

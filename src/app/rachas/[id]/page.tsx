@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AppBanner } from "@/components/layout/AppBanner";
 import { FriendlyPanel } from "@/components/friendly/FriendlyPanel";
 import { PlayersPanel } from "@/components/player/PlayersPanel";
 import { RankingPanel } from "@/components/ranking/RankingPanel";
@@ -67,13 +66,11 @@ export default async function RachaHomePage({
 
   if (error) {
     return (
-      <>
-        <AppBanner />
-        <main className={styles.wrap}>
-          <p className={styles.error}>{error}</p>
-          <Link href="/">Voltar</Link>
-        </main>
-      </>
+      <main className={styles.wrap}>
+        <p className={styles.brand}>Nosso Racha</p>
+        <p className={styles.error}>{error}</p>
+        <Link href="/">Voltar</Link>
+      </main>
     );
   }
 
@@ -82,27 +79,24 @@ export default async function RachaHomePage({
   }
 
   return (
-    <>
-      <AppBanner />
-      <RachaShell racha={racha} tab={tab} playerCount={players.length}>
-        {tab === "ranking" ? (
-          <RankingPanel rachaId={racha.id} period={period} rows={ranking} players={players} />
-        ) : tab === "jogadores" ? (
-          <PlayersPanel rachaId={racha.id} players={players} />
-        ) : tab === "times" ? (
-          <TeamsPanel racha={racha} players={players} />
-        ) : tab === "amistosos" ? (
-          <FriendlyPanel racha={racha} players={players} />
-        ) : (
-          <VideosPanel
-            rachaId={racha.id}
-            videos={videos}
-            selectedDate={videoDate}
-            dayGoals={dayGoals}
-            matchDates={matchDates}
-          />
-        )}
-      </RachaShell>
-    </>
+    <RachaShell racha={racha} tab={tab} playerCount={players.length}>
+      {tab === "ranking" ? (
+        <RankingPanel rachaId={racha.id} period={period} rows={ranking} players={players} />
+      ) : tab === "jogadores" ? (
+        <PlayersPanel rachaId={racha.id} players={players} />
+      ) : tab === "times" ? (
+        <TeamsPanel racha={racha} players={players} />
+      ) : tab === "amistosos" ? (
+        <FriendlyPanel racha={racha} players={players} />
+      ) : (
+        <VideosPanel
+          rachaId={racha.id}
+          videos={videos}
+          selectedDate={videoDate}
+          dayGoals={dayGoals}
+          matchDates={matchDates}
+        />
+      )}
+    </RachaShell>
   );
 }

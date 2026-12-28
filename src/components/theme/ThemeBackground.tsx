@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect } from "react";
+import { normalizeTheme } from "@/components/theme/themes";
 import styles from "./ThemeBackground.module.css";
 
 export function ThemeBackground() {
   useEffect(() => {
     const stored = window.localStorage.getItem("racha-theme");
-    if (stored) {
-      document.documentElement.dataset.theme = stored;
+    const theme = normalizeTheme(stored);
+    if (stored !== theme) {
+      window.localStorage.setItem("racha-theme", theme);
     }
+    document.documentElement.dataset.theme = theme;
   }, []);
 
   return (

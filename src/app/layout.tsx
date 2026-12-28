@@ -4,7 +4,7 @@ import { ThemeBackground } from "@/components/theme/ThemeBackground";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Racha App",
+  title: "Nosso Racha",
   description: "Gestão de racha com dados reais.",
 };
 
