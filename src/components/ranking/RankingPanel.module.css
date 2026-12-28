@@ -22,15 +22,13 @@
 }
 
 .pill {
-  border: 1px solid var(--card-border);
-  background-color: #2a3833;
-  background-image: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
   border-radius: 999px;
   padding: 8px 16px;
   min-height: 44px;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: var(--card-shadow);
 }
 
 .pill[aria-current="true"] {
@@ -42,10 +40,8 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  background-color: #2a3833;
-  background-image: none;
-  border: 1px solid var(--card-border);
-  box-shadow: var(--card-shadow);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .table caption {
@@ -60,12 +56,10 @@
   padding: 12px 14px;
   text-align: left;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  background-color: #2a3833;
-  background-image: none;
 }
 
 .table th {
-  background: #24302c;
+  background: rgba(255, 255, 255, 0.08);
   font-size: 0.85rem;
   color: #d5cbba;
 }
@@ -80,7 +74,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #24302c;
+  background: rgba(255, 255, 255, 0.08);
   font-weight: 700;
 }
 
@@ -96,12 +90,10 @@
 .panel {
   display: grid;
   gap: 14px;
-  background-color: #2a3833;
-  background-image: none;
-  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 16px;
   padding: 18px;
-  box-shadow: var(--card-shadow);
 }
 
 .panel label {
@@ -112,8 +104,8 @@
 }
 
 .panel input {
-  background: var(--field);
-  border: 1px solid var(--field-border);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 10px;
   padding: 10px 12px;
   min-height: 44px;
