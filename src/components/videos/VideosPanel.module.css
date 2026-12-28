@@ -21,18 +21,20 @@
   flex-wrap: wrap;
   align-items: center;
   padding: 14px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--card-fill);
+  box-shadow: var(--card-shadow);
 }
 
 .day {
   display: grid;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--card-fill);
+  box-shadow: var(--card-shadow);
 }
 
 .dayHead {
@@ -56,8 +58,8 @@
 .search,
 .form input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--field);
+  border: 1px solid var(--field-border);
   border-radius: 10px;
   padding: 10px 12px;
   min-height: 44px;
@@ -75,8 +77,8 @@
 }
 
 .chip {
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--card-border);
+  background: #24302c;
   color: #f4ede1;
   border-radius: 999px;
   padding: 8px 16px;
@@ -104,7 +106,7 @@
   gap: 12px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
+  background: #24302c;
 }
 
 .searchBox {
@@ -160,10 +162,11 @@
 }
 
 .video {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--card-fill);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   overflow: hidden;
+  box-shadow: var(--card-shadow);
 }
 
 .thumb {
@@ -215,8 +218,8 @@
   min-height: 44px;
   padding: 8px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(196, 110, 110, 0.45);
-  background: rgba(140, 70, 70, 0.22);
+  border: 1px solid rgba(196, 110, 110, 0.55);
+  background: #3a2424;
   color: #f0d0d0;
   cursor: pointer;
 }

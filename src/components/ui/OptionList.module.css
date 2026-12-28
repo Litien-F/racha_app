@@ -20,8 +20,8 @@
   min-height: 44px;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(18, 24, 22, 0.92);
+  border: 1px solid var(--field-border);
+  background: var(--field);
   color: #f4ede1;
   cursor: pointer;
   text-align: left;
