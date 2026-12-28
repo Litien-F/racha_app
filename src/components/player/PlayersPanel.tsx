@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, PointerEvent, useMemo, useRef, useState } from "react";
+import { useParams } from "next/navigation";
 import {
   DEFAULT_PHOTO_X,
   DEFAULT_PHOTO_Y,
@@ -17,6 +18,8 @@ import {
   type PlayerAttributes,
   type PlayerPosition,
 } from "@/domain/player";
+import { resolveCurrentRachaId } from "@/domain/currentRacha";
+import { readApiError, userFacingError } from "@/domain/userFacingError";
 import { AttrScoreInput } from "@/components/player/AttrScoreInput";
 import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard, PlayerCardBox } from "@/components/player/PlayerCard";
@@ -35,6 +38,8 @@ const DEFAULT_ATTRS: PlayerAttributes = {
 const POSITION_OPTIONS = PLAYER_POSITIONS.map((item) => ({ value: item, label: item }));
 
 export function PlayersPanel({ rachaId, players }: { rachaId: string; players: Player[] }) {
+  const params = useParams<{ id: string }>();
+  const currentRachaId = resolveCurrentRachaId(params.id, rachaId);
   const fileRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ x: number; y: number; photoX: number; photoY: number } | null>(null);
   const [name, setName] = useState("");
@@ -140,12 +145,12 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
     }
 
     try {
-      const response = await fetch(`/api/rachas/${rachaId}/players`, { method: "POST", body: form });
-      const data = (await response.json()) as { error?: string };
+      const response = await fetch(`/api/rachas/${currentRachaId}/players`, { method: "POST", body: form });
       if (!response.ok) {
-        setError(data.error || "Não foi possível cadastrar o jogador.");
+        setError(await readApiError(response, "Não foi possível cadastrar o jogador."));
         return;
       }
+      await response.json().catch(() => null);
       setName("");
       setPosition("Meia");
       setAttrInputs(attrInputDefaults(DEFAULT_ATTRS));
@@ -169,14 +174,14 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
       return;
     }
     try {
-      const response = await fetch(`/api/rachas/${rachaId}/players`, {
+      const response = await fetch(`/api/rachas/${currentRachaId}/players`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ confirmed: false }),
       });
       const data = (await response.json()) as { error?: string; players?: Player[] };
       if (!response.ok) {
-        setError(data.error || "Não foi possível ausentar os jogadores.");
+        setError(userFacingError(data.error, "Não foi possível ausentar os jogadores."));
         return;
       }
       if (data.players) {
@@ -192,7 +197,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
   }
 
   async function togglePresence(player: Player) {
-    const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}`, {
+    const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ confirmed: !player.confirmed }),
@@ -205,10 +210,10 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
   async function deleteFromRoster(player: Player) {
     if (!window.confirm(`Excluir ${player.name} deste racha?`)) return;
     try {
-      const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}`, { method: "DELETE" });
+      const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, { method: "DELETE" });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) {
-        setError(data.error || "Não foi possível excluir o jogador.");
+        setError(userFacingError(data.error, "Não foi possível excluir o jogador."));
         return;
       }
       window.location.reload();
@@ -364,7 +369,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
 
       {selected ? (
         <PlayerDetailDialog
-          rachaId={rachaId}
+          rachaId={currentRachaId}
           player={selected}
           onClose={() => setSelected(null)}
           onSaved={() => window.location.reload()}

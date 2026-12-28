@@ -46,8 +46,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    assertRateLimit(clientKey(request, "create-player"), 30, 60_000);
     const { id } = await params;
+    try {
+      assertRateLimit(clientKey(request, `create-player:${id}`), 120, 60_000);
+    } catch (error) {
+      if (error instanceof AppError && error.status === 429) {
+        throw new AppError("Não foi possível cadastrar o jogador.", 429);
+      }
+      throw error;
+    }
     await requireRacha(id);
 
     const form = await request.formData();
