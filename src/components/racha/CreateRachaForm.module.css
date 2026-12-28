@@ -7,8 +7,8 @@
 
 .input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--field);
+  border: 1px solid var(--field-border);
   border-radius: 10px;
   padding: 10px 12px;
   min-height: 44px;
@@ -31,12 +31,12 @@
 .format {
   margin: 0;
   color: #f4ede1;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--card-border);
   border-radius: 12px;
   padding: 14px;
   text-align: center;
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.06);
+  background: #24302c;
   font-weight: 600;
 }
 
@@ -47,7 +47,7 @@
 
 .format:has(input:checked) {
   border-color: #e39a63;
-  background: rgba(227, 154, 99, 0.22);
+  background: #3a2a1c;
 }
 
 .row {
@@ -63,8 +63,8 @@
   min-height: 44px;
   padding: 10px 16px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--card-border);
+  background: #24302c;
   text-decoration: none;
   cursor: pointer;
 }

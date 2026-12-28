@@ -5,7 +5,8 @@
 }
 
 .out {
-  opacity: 0.62;
+  filter: grayscale(0.28) brightness(0.82);
+  -webkit-filter: grayscale(0.28) brightness(0.82);
 }
 
 .open {
@@ -25,13 +26,22 @@
   border-radius: 16px;
   padding: 3px;
   overflow: hidden;
-  background: linear-gradient(145deg, #f3e2a8, #b8892d 38%, #f6e7b0 62%, #8d6820);
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+  background: linear-gradient(145deg, #f7e8b4, #c49634 38%, #f8ebb8 62%, #9a7224);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.42), 0 0 16px rgba(232, 196, 96, 0.2), 0 1px 0 rgba(255, 255, 255, 0.32) inset;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  pointer-events: none;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.28), transparent 28%, transparent 72%, rgba(255, 255, 255, 0.1));
 }
 
 .special {
-  background: linear-gradient(145deg, #fff4c4, #d4af5f 32%, #fff1b8 58%, #9a7420);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32), 0 0 16px rgba(232, 196, 96, 0.28);
+  background: linear-gradient(145deg, #fff6cc, #dbb65a 32%, #fff3c0 58%, #a67c22);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.46), 0 0 20px rgba(232, 196, 96, 0.36), 0 1px 0 rgba(255, 255, 255, 0.36) inset;
 }
 
 .inner {
@@ -41,12 +51,12 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #2a2416 0%, #1a160f 100%);
+  background: linear-gradient(180deg, #3a3220 0%, #1c1810 100%);
   color: #f7efd8;
 }
 
 .special .inner {
-  background: linear-gradient(180deg, #3a2e14 0%, #1c160c 100%);
+  background: linear-gradient(180deg, #4a3a18 0%, #221a0e 100%);
 }
 
 .top {
@@ -82,7 +92,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.08), transparent 55%);
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.12), #16130e 62%);
 }
 
 .photoAdjust {
@@ -118,7 +128,7 @@
 .placeholder {
   width: 54px;
   height: 54px;
-  opacity: 0.55;
+  opacity: 0.78;
   fill: currentColor;
 }
 
@@ -167,7 +177,7 @@
 .col span {
   font-size: 0.62rem;
   letter-spacing: 0.08em;
-  opacity: 0.72;
+  opacity: 0.88;
 }
 
 .col b {
@@ -184,7 +194,7 @@
   padding: 0 12px 10px;
   font-size: 0.62rem;
   letter-spacing: 0.04em;
-  opacity: 0.82;
+  opacity: 0.94;
   pointer-events: none;
   user-select: none;
 }

@@ -23,10 +23,11 @@
 }
 
 .notice {
-  background: rgba(227, 154, 99, 0.18);
-  border: 1px solid rgba(227, 154, 99, 0.4);
+  background: #3a2a1c;
+  border: 1px solid rgba(227, 154, 99, 0.55);
   border-radius: 12px;
   padding: 14px;
+  box-shadow: var(--card-shadow);
 }
 
 .warning {
@@ -63,10 +64,12 @@
 }
 
 .team {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: #2a3833;
+  background-image: none;
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 14px;
+  box-shadow: var(--card-shadow);
 }
 
 .team ul {
@@ -91,30 +94,33 @@
 .presence {
   min-height: 44px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--card-border);
+  background: #24302c;
   cursor: pointer;
   font-size: 0.78rem;
   color: #f4ede1;
 }
 
 .presence[aria-pressed="true"] {
-  background: rgba(74, 140, 86, 0.22);
-  border-color: rgba(110, 176, 120, 0.55);
+  background: #1e3a28;
+  border-color: rgba(110, 176, 120, 0.7);
   color: #d7f0db;
   font-weight: 600;
 }
 
 .presence[aria-pressed="false"] {
-  background: rgba(140, 70, 70, 0.16);
-  border-color: rgba(196, 110, 110, 0.4);
+  background: #3a2424;
+  border-color: rgba(196, 110, 110, 0.55);
   color: #f0d0d0;
 }
 
 .summary {
-  background: rgba(255, 255, 255, 0.08);
+  background-color: #2a3833;
+  background-image: none;
+  border: 1px solid var(--card-border);
   border-radius: 12px;
   padding: 12px;
   white-space: pre-wrap;
   font: 0.85rem/1.5 ui-monospace, Consolas, monospace;
+  box-shadow: var(--card-shadow);
 }
