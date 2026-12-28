@@ -23,7 +23,8 @@
 
 .pill {
   border: 1px solid var(--card-border);
-  background: var(--card-fill);
+  background-color: #2a3833;
+  background-image: none;
   border-radius: 999px;
   padding: 8px 16px;
   min-height: 44px;
@@ -41,7 +42,8 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--card);
+  background-color: #2a3833;
+  background-image: none;
   border: 1px solid var(--card-border);
   box-shadow: var(--card-shadow);
 }
@@ -58,7 +60,8 @@
   padding: 12px 14px;
   text-align: left;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  background: var(--card);
+  background-color: #2a3833;
+  background-image: none;
 }
 
 .table th {
@@ -93,7 +96,8 @@
 .panel {
   display: grid;
   gap: 14px;
-  background: var(--card-fill);
+  background-color: #2a3833;
+  background-image: none;
   border: 1px solid var(--card-border);
   border-radius: 16px;
   padding: 18px;

@@ -78,7 +78,8 @@
 .panel {
   display: grid;
   gap: 14px;
-  background: var(--card-fill);
+  background-color: #2a3833;
+  background-image: none;
   border: 1px solid var(--card-border);
   border-radius: 16px;
   padding: 18px;
@@ -154,7 +155,8 @@
 }
 
 .team {
-  background: var(--card-fill);
+  background-color: #2a3833;
+  background-image: none;
   border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 14px;
@@ -194,7 +196,8 @@
 }
 
 .summary {
-  background: var(--card-fill);
+  background-color: #2a3833;
+  background-image: none;
   border: 1px solid var(--card-border);
   border-radius: 12px;
   padding: 12px;
@@ -206,7 +209,8 @@
 .dialog {
   border: 1px solid var(--card-border);
   border-radius: 16px;
-  background: var(--card);
+  background-color: #2a3833;
+  background-image: none;
   box-shadow: var(--card-shadow);
   color: #f4ede1;
   padding: 18px;

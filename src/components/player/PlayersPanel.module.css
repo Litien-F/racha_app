@@ -12,7 +12,8 @@
 }
 
 .panel {
-  background: var(--card-fill);
+  background-color: #2a3833;
+  background-image: none;
   border: 1px solid var(--card-border);
   border-radius: 16px;
   padding: 18px;
@@ -230,7 +231,8 @@
 .dialog {
   border: 1px solid var(--card-border);
   border-radius: 16px;
-  background: var(--card);
+  background-color: #2a3833;
+  background-image: none;
   color: #f4ede1;
   padding: 18px;
   width: min(720px, 94vw);

@@ -6,10 +6,11 @@
   --border: rgba(255, 255, 255, 0.16);
   --accent: #e39a63;
   --on-accent: #2a1a0c;
-  --card: #1c2622;
-  --card-border: rgba(255, 255, 255, 0.26);
+  --wrap: #1a2420;
+  --card: #2a3833;
+  --card-border: rgba(255, 255, 255, 0.28);
   --card-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  --card-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 42%, transparent 72%), var(--card);
+  --card-fill: #2a3833;
   --field: #121816;
   --field-border: rgba(255, 255, 255, 0.22);
 }

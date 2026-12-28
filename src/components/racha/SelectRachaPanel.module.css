@@ -11,7 +11,8 @@
   width: min(640px, 100%);
   display: grid;
   gap: 14px;
-  background: var(--card-fill);
+  background-color: #2a3833;
+  background-image: none;
   color: #f4ede1;
   border: 1px solid var(--card-border);
   border-radius: 16px;

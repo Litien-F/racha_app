@@ -23,7 +23,8 @@
   padding: 14px 16px;
   border: 1px solid var(--card-border);
   border-radius: 14px;
-  background: var(--card-fill);
+  background-color: #2a3833;
+  background-image: none;
   box-shadow: var(--card-shadow);
 }
 
@@ -33,7 +34,8 @@
   padding: 14px 16px;
   border: 1px solid var(--card-border);
   border-radius: 14px;
-  background: var(--card-fill);
+  background-color: #2a3833;
+  background-image: none;
   box-shadow: var(--card-shadow);
 }
 
@@ -162,7 +164,8 @@
 }
 
 .video {
-  background: var(--card-fill);
+  background-color: #2a3833;
+  background-image: none;
   border: 1px solid var(--card-border);
   border-radius: 14px;
   overflow: hidden;

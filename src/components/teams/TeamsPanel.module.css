@@ -48,7 +48,8 @@
 }
 
 .team {
-  background: var(--card-fill);
+  background-color: #2a3833;
+  background-image: none;
   border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 14px;
@@ -98,7 +99,8 @@
 }
 
 .summary {
-  background: var(--card-fill);
+  background-color: #2a3833;
+  background-image: none;
   border: 1px solid var(--card-border);
   border-radius: 12px;
   padding: 12px;
