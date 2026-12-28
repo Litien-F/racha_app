@@ -25,13 +25,16 @@
 - Os números do card são só leitura: não parecem campo e não abrem edição.
 - Especial: destaque, pela regra atual de overall alto (>= 3.4). Ouro: demais jogadores.
 - Confirmado/Ausente fica fora da carta e alterna a presença do dia. O botão Ausentar todos marca o elenco inteiro como ausente.
-- Ao clicar no card, abre o detalhe: ajuste da posição da foto, adicionar ou trocar a foto, salvar o jogador, votação e exclusão.
+- Ao clicar no card, ele gira e mostra o gráfico de habilidades no estilo PES. Abaixo do gráfico fica o botão Votar em jogador.
+- Foto, enquadramento e exclusão continuam pelos controles do elenco.
 
 **Votação:**
-- Estilo PES/FIFA: notas de 1 a 5 nas cinco valências, inclusive quebradas como 1,5 ou 3,5, com vírgula ou ponto. Os mesmos botões − e + do cadastro, de 0,5 em 0,5.
-- A média de cada campo e o overall aceitam decimais e aparecem no card da listagem.
-- Pede o nome do votante ou aceita voto anônimo.
+- Notas inteiras de 1 a 5 nas cinco valências. Só os botões − e +, de 1 em 1.
+- A média de cada campo e o overall aceitam decimais, como 1.5, 2.5, 3.2 ou 3.8, e aparecem no card da listagem. Voto 1 e voto 3 dão média 2.
+- O votante seleciona o próprio nome na lista de jogadores já cadastrados. Não há voto anônimo nem nome digitado.
+- Cada pessoa pode votar em vários jogadores diferentes, mas não vota de novo no mesmo jogador e não vota em si mesma.
 - Cada voto vai para a collection `playerVotes`.
 - A média já calculada fica em `playerVoteAverages`. A tela lê essa média; quando chega um voto novo, o servidor recalcula só aquele jogador e atualiza o registro.
+- Depois que o voto é aceito, a tela de votação fecha sozinha e o card da lista mostra a média nova. Se o voto falhar, a tela continua aberta e o botão Fechar segue no topo, visível e clicável, inclusive no celular.
 
 **Regras de segurança (versão real):** o servidor valida tipo real do arquivo, tamanho e remove metadados; a imagem sanitizada fica na collection `playerPhotos` e o cadastro do jogador guarda só a URL.

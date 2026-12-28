@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb";
+import { MongoServerError, ObjectId } from "mongodb";
 import { averagePlayerVotes } from "@/domain/vote";
 import type { PlayerAttributes, PlayerVoteAverage } from "@/domain/player";
 import { COLLECTIONS } from "@/server/db/collections";
@@ -24,8 +24,8 @@ async function votesCollection() {
     indexesReady = Promise.all([
       collection.createIndex({ rachaId: 1, playerId: 1 }),
       collection.createIndex(
-        { playerId: 1, voterNameLower: 1 },
-        { unique: true, partialFilterExpression: { voterNameLower: { $type: "string" } } },
+        { playerId: 1, voterPlayerId: 1 },
+        { unique: true, partialFilterExpression: { voterPlayerId: { $type: "objectId" } } },
       ),
     ])
       .then(() => undefined)
@@ -95,6 +95,19 @@ export async function findVoteAverage(rachaId: string, playerId: string): Promis
   return doc ? mapAverageDoc(doc) : null;
 }
 
+export async function hasPlayerVoted(rachaId: string, playerId: string, voterPlayerId: string): Promise<boolean> {
+  const collection = await votesCollection();
+  const doc = await collection.findOne(
+    {
+      rachaId: parseObjectId(rachaId, "Racha"),
+      playerId: parseObjectId(playerId, "Jogador"),
+      voterPlayerId: parseObjectId(voterPlayerId, "Votante"),
+    },
+    { projection: { _id: 1 } },
+  );
+  return Boolean(doc);
+}
+
 async function recomputeVoteAverage(rachaId: string, playerId: string): Promise<PlayerVoteAverage | null> {
   const votes = await votesCollection();
   const averages = await averagesCollection();
@@ -143,49 +156,35 @@ async function recomputeVoteAverage(rachaId: string, playerId: string): Promise<
 export async function savePlayerVote(
   rachaId: string,
   playerId: string,
+  voter: { id: string; name: string },
   input: CreateVoteInput,
 ): Promise<PlayerVoteAverage> {
   const collection = await votesCollection();
   const rachaObjectId = parseObjectId(rachaId, "Racha");
   const playerObjectId = parseObjectId(playerId, "Jogador");
+  const voterObjectId = parseObjectId(voter.id, "Votante");
   const now = new Date();
-  const attributes = {
-    attack: input.attack,
-    speed: input.speed,
-    defense: input.defense,
-    technique: input.technique,
-    strength: input.strength,
-  };
 
-  if (input.anonymous) {
+  try {
     await collection.insertOne({
       rachaId: rachaObjectId,
       playerId: playerObjectId,
-      anonymous: true,
-      voterName: null,
-      ...attributes,
+      voterPlayerId: voterObjectId,
+      voterName: voter.name,
+      anonymous: false,
+      attack: input.attack,
+      speed: input.speed,
+      defense: input.defense,
+      technique: input.technique,
+      strength: input.strength,
       createdAt: now,
       updatedAt: now,
     });
-  } else {
-    const voterName = input.voterName?.trim() ?? "";
-    const voterNameLower = voterName.toLowerCase();
-    await collection.updateOne(
-      { rachaId: rachaObjectId, playerId: playerObjectId, voterNameLower },
-      {
-        $set: {
-          rachaId: rachaObjectId,
-          playerId: playerObjectId,
-          anonymous: false,
-          voterName,
-          voterNameLower,
-          ...attributes,
-          updatedAt: now,
-        },
-        $setOnInsert: { createdAt: now },
-      },
-      { upsert: true },
-    );
+  } catch (error) {
+    if (error instanceof MongoServerError && error.code === 11000) {
+      throw new AppError("Você já votou neste jogador.", 409);
+    }
+    throw error;
   }
 
   const average = await recomputeVoteAverage(rachaId, playerId);
