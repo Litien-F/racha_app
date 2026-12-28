@@ -188,3 +188,157 @@
   pointer-events: none;
   user-select: none;
 }
+
+.flip {
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+.flipInner {
+  position: relative;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.55s ease;
+  -webkit-transition: -webkit-transform 0.55s ease;
+}
+
+.flipped .flipInner {
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
+}
+
+.flipFront,
+.flipBack,
+.flipFront .card,
+.flipBack .card,
+.flipFront .open,
+.flipBack .backFlip,
+.flipBack .voteBtn {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flipFront {
+  position: relative;
+  z-index: 2;
+  transform: rotateY(0deg) translateZ(1px);
+  -webkit-transform: rotateY(0deg) translateZ(1px);
+  transition: visibility 0s linear 0.28s;
+  -webkit-transition: visibility 0s linear 0.28s;
+}
+
+.flipBack {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg) translateZ(1px);
+  -webkit-transform: rotateY(180deg) translateZ(1px);
+  visibility: hidden;
+  transition: visibility 0s linear 0.28s;
+  -webkit-transition: visibility 0s linear 0.28s;
+}
+
+.flipped .flipFront {
+  visibility: hidden;
+}
+
+.flipped .flipBack {
+  visibility: visible;
+}
+
+.flipFront .card,
+.flipBack .card {
+  overflow: hidden;
+}
+
+.flipped .flipFront {
+  pointer-events: none;
+}
+
+.flip:not(.flipped) .flipBack {
+  pointer-events: none;
+}
+
+.backCard,
+.backCard .inner {
+  height: 100%;
+}
+
+.backFlip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  padding: 8px 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.backName {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.radar {
+  width: 100%;
+  max-width: 168px;
+  height: auto;
+  display: block;
+}
+
+.radarRing {
+  fill: none;
+  stroke: rgba(247, 239, 216, 0.28);
+  stroke-width: 1;
+}
+
+.radarAxis {
+  stroke: rgba(247, 239, 216, 0.22);
+  stroke-width: 1;
+}
+
+.radarFill {
+  fill: rgba(80, 196, 120, 0.42);
+  stroke: #7dffb0;
+  stroke-width: 1.6;
+}
+
+.radarDot {
+  fill: #d8ffe6;
+}
+
+.radarLabel {
+  fill: #f7efd8;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.voteBtn {
+  margin: 6px 8px 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #e39a63;
+  background: #e39a63;
+  color: #2a1a0c;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flipInner {
+    transition: none;
+    -webkit-transition: none;
+  }
+}

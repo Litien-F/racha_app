@@ -63,30 +63,21 @@ describe("updatePhotoFocusSchema", () => {
 });
 
 describe("createVoteSchema", () => {
+  const voterPlayerId = "64b0f2c8a1b2c3d4e5f60718";
   const attrs = { attack: 4, speed: 3, defense: 5, technique: 4, strength: 3 };
 
-  it("aceita voto anônimo e voto com nome", () => {
-    assert.equal(createVoteSchema.parse({ anonymous: true, ...attrs }).anonymous, true);
-    assert.equal(createVoteSchema.parse({ anonymous: false, voterName: "  Ana  ", ...attrs }).voterName, "Ana");
+  it("aceita voto com jogador da lista e notas inteiras", () => {
+    const parsed = createVoteSchema.parse({ voterPlayerId, ...attrs });
+    assert.equal(parsed.voterPlayerId, voterPlayerId);
+    assert.equal(parsed.attack, 4);
   });
 
-  it("aceita notas quebradas com vírgula ou ponto", () => {
-    const parsed = createVoteSchema.parse({
-      anonymous: true,
-      attack: "1,5",
-      speed: "2",
-      defense: "3.5",
-      technique: 1,
-      strength: "2,5",
-    });
-    assert.equal(parsed.attack, 1.5);
-    assert.equal(parsed.defense, 3.5);
-    assert.equal(parsed.strength, 2.5);
-  });
-
-  it("exige nome quando o voto não é anônimo", () => {
-    assert.equal(createVoteSchema.safeParse({ anonymous: false, voterName: "", ...attrs }).success, false);
-    assert.equal(createVoteSchema.safeParse({ anonymous: false, ...attrs, attack: 6 }).success, false);
-    assert.equal(createVoteSchema.safeParse({ anonymous: true, ...attrs, attack: "3,2" }).success, false);
+  it("recusa voto anônimo, nome livre e nota quebrada", () => {
+    assert.equal(createVoteSchema.safeParse({ anonymous: true, ...attrs }).success, false);
+    assert.equal(createVoteSchema.safeParse({ voterName: "Ana", ...attrs }).success, false);
+    assert.equal(createVoteSchema.safeParse({ voterPlayerId, ...attrs, attack: 1.5 }).success, false);
+    assert.equal(createVoteSchema.safeParse({ voterPlayerId, ...attrs, attack: "3,5" }).success, false);
+    assert.equal(createVoteSchema.safeParse({ voterPlayerId, ...attrs, attack: 6 }).success, false);
+    assert.equal(createVoteSchema.safeParse({ voterPlayerId: "", ...attrs }).success, false);
   });
 });

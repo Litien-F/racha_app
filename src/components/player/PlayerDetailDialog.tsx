@@ -1,42 +1,27 @@
 "use client";
 
-import { FormEvent, PointerEvent, useEffect, useRef, useState } from "react";
+import { PointerEvent, useEffect, useRef, useState } from "react";
 import {
-  PLAYER_ATTRS,
-  attrInputDefaults,
   clampPhotoFocus,
-  parseAttrInputs,
   playerPhotoUrl,
   type Player,
-  type PlayerAttributes,
   type PlayerVoteAverage,
 } from "@/domain/player";
-import { AttrScoreInput } from "@/components/player/AttrScoreInput";
 import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard } from "@/components/player/PlayerCard";
 import styles from "./PlayersPanel.module.css";
-
-const DEFAULT_VOTE: PlayerAttributes = {
-  attack: 3,
-  speed: 3,
-  defense: 3,
-  technique: 3,
-  strength: 3,
-};
 
 export function PlayerDetailDialog({
   rachaId,
   player,
   onClose,
   onSaved,
-  onVoted,
   onPhotoReplaced,
 }: {
   rachaId: string;
   player: Player;
   onClose: () => void;
   onSaved: () => void;
-  onVoted: (average: PlayerVoteAverage) => void;
   onPhotoReplaced: (photoUrl: string) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -44,15 +29,11 @@ export function PlayerDetailDialog({
   const dragRef = useRef<{ x: number; y: number; photoX: number; photoY: number } | null>(null);
   const [photoX, setPhotoX] = useState(player.photoX);
   const [photoY, setPhotoY] = useState(player.photoY);
-  const [voteInputs, setVoteInputs] = useState(attrInputDefaults(DEFAULT_VOTE));
-  const [anonymous, setAnonymous] = useState(false);
-  const [voterName, setVoterName] = useState("");
-  const [average, setAverage] = useState<PlayerVoteAverage | null>(player.voteAverage);
+  const [average] = useState<PlayerVoteAverage | null>(player.voteAverage);
   const [error, setError] = useState("");
   const [savingPhoto, setSavingPhoto] = useState(false);
   const [replacingPhoto, setReplacingPhoto] = useState(false);
   const [photoUrl, setPhotoUrl] = useState(player.photoUrl);
-  const [savingVote, setSavingVote] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
 
@@ -61,7 +42,14 @@ export function PlayerDetailDialog({
   }, []);
 
   function close() {
-    dialogRef.current?.close();
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) {
+      active.blur();
+    }
+    const dialog = dialogRef.current;
+    if (dialog?.open) {
+      dialog.close();
+    }
     onClose();
   }
 
@@ -141,48 +129,6 @@ export function PlayerDetailDialog({
     }
   }
 
-  async function submitVote(event: FormEvent) {
-    event.preventDefault();
-    if (!anonymous && voterName.trim().length < 2) {
-      setError("Informe o nome do votante ou escolha voto anônimo.");
-      return;
-    }
-    const parsedVote = parseAttrInputs(voteInputs);
-    if (!parsedVote) {
-      setError("As notas vão de 1 a 5, com passo de 0,5. Use vírgula ou ponto.");
-      return;
-    }
-    setSavingVote(true);
-    setError("");
-    try {
-      const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}/votes`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          anonymous,
-          voterName: anonymous ? null : voterName,
-          ...parsedVote,
-        }),
-      });
-      const data = (await response.json()) as { error?: string; average?: PlayerVoteAverage };
-      if (!response.ok) {
-        setError(data.error || "Não foi possível registrar o voto.");
-        return;
-      }
-      if (data.average) {
-        setAverage(data.average);
-        onVoted(data.average);
-      }
-      setVoterName("");
-      setAnonymous(false);
-      setVoteInputs(attrInputDefaults(DEFAULT_VOTE));
-    } catch {
-      setError("Não foi possível registrar o voto.");
-    } finally {
-      setSavingVote(false);
-    }
-  }
-
   async function deletePlayer() {
     if (!window.confirm(`Excluir ${player.name} deste racha?`)) return;
     setDeleting(true);
@@ -206,143 +152,101 @@ export function PlayerDetailDialog({
 
   return (
     <>
-    <dialog ref={dialogRef} className={styles.dialog} aria-label={`Card de ${player.name}`} onClose={onClose}>
-      <div className={styles.detailHead}>
-        <h2>{player.name}</h2>
-        <button type="button" className={styles.smallBtn} onClick={close}>
-          Fechar
-        </button>
-      </div>
-      <div className={styles.detailGrid}>
-        <div className={styles.preview}>
-          <PlayerCard
-            player={draft}
-            interactivePhoto={Boolean(photoUrl)}
-            onPhotoPointerDown={onPhotoPointerDown}
-            onPhotoPointerMove={onPhotoPointerMove}
-            onPhotoPointerUp={onPhotoPointerUp}
-          />
+      <dialog
+        ref={dialogRef}
+        className={`${styles.dialog} ${styles.detailDialog}`}
+        aria-label={`Card de ${player.name}`}
+        onClose={onClose}
+      >
+        <div className={styles.detailHead}>
+          <h2>{player.name}</h2>
+          <button type="button" className={`${styles.smallBtn} ${styles.closeBtn}`} onClick={close}>
+            Fechar
+          </button>
         </div>
-        <div className={styles.detailBody}>
-          <p className={styles.hint}>
-            {photoUrl
-              ? "Envie a foto com o rosto centralizado. Se precisar, arraste a foto no card para enquadrar o rosto."
-              : "Este jogador ainda não tem foto. Adicione uma imagem para ela aparecer no card."}
-          </p>
-          <label className={styles.rangeLabel}>
-            Horizontal
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={photoX}
-              onChange={(event) => setPhotoX(Number(event.target.value))}
-            />
-          </label>
-          <label className={styles.rangeLabel}>
-            Vertical
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={photoY}
-              onChange={(event) => setPhotoY(Number(event.target.value))}
-            />
-          </label>
-          <button type="button" className={styles.primary} onClick={savePhoto} disabled={savingPhoto}>
-            {savingPhoto ? "Salvando..." : "Salvar jogador"}
-          </button>
-          <button
-            type="button"
-            className={styles.smallBtn}
-            onClick={() => setCameraOpen(true)}
-            disabled={replacingPhoto}
-          >
-            Tirar foto
-          </button>
-          <button
-            type="button"
-            className={styles.smallBtn}
-            onClick={() => fileRef.current?.click()}
-            disabled={replacingPhoto}
-          >
-            {replacingPhoto ? "Enviando foto..." : photoUrl ? "Trocar foto" : "Adicionar foto"}
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            hidden
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) void replacePhoto(file);
-              event.target.value = "";
-            }}
-          />
-
-          <form className={styles.voteForm} onSubmit={submitVote}>
-            <h3>Votar neste jogador</h3>
-            <p className={styles.hint}>
-              {average
-                ? `Média atual: ${average.overall.toFixed(1)} (${average.voteCount} ${average.voteCount === 1 ? "voto" : "votos"}).`
-                : "Ainda não há votos. O card mostra as notas iniciais até o primeiro voto."}{" "}
-              Notas de 1 a 5. Use − e + de 0,5 em 0,5, ou digite 1, 1,5, 2 ou 3,5.
-            </p>
-            <label className={styles.checkLabel}>
-              <input
-                type="checkbox"
-                checked={anonymous}
-                onChange={(event) => setAnonymous(event.target.checked)}
+        <div className={styles.detailScroll}>
+          <div className={styles.detailGrid}>
+            <div className={styles.preview}>
+              <PlayerCard
+                player={draft}
+                interactivePhoto={Boolean(photoUrl)}
+                onPhotoPointerDown={onPhotoPointerDown}
+                onPhotoPointerMove={onPhotoPointerMove}
+                onPhotoPointerUp={onPhotoPointerUp}
               />
-              Voto anônimo
-            </label>
-            {!anonymous ? (
-              <div>
-                <label htmlFor="voter-name">Nome do votante</label>
-                <input
-                  id="voter-name"
-                  maxLength={30}
-                  autoComplete="name"
-                  value={voterName}
-                  onChange={(event) => setVoterName(event.target.value)}
-                />
-              </div>
-            ) : null}
-            <div className={styles.attrs}>
-              {PLAYER_ATTRS.map((item) => (
-                <AttrScoreInput
-                  key={item.key}
-                  id={`vote-${item.key}`}
-                  label={item.short}
-                  value={voteInputs[item.key]}
-                  onChange={(value) =>
-                    setVoteInputs((current) => ({
-                      ...current,
-                      [item.key]: value,
-                    }))
-                  }
-                />
-              ))}
             </div>
-            <button className={styles.primary} type="submit" disabled={savingVote}>
-              {savingVote ? "Enviando..." : "Enviar voto"}
-            </button>
-          </form>
+            <div className={styles.detailBody}>
+              <p className={styles.hint}>
+                {photoUrl
+                  ? "Envie a foto com o rosto centralizado. Se precisar, arraste a foto no card para enquadrar o rosto."
+                  : "Este jogador ainda não tem foto. Adicione uma imagem para ela aparecer no card."}
+              </p>
+              <label className={styles.rangeLabel}>
+                Horizontal
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={photoX}
+                  onChange={(event) => setPhotoX(Number(event.target.value))}
+                />
+              </label>
+              <label className={styles.rangeLabel}>
+                Vertical
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={photoY}
+                  onChange={(event) => setPhotoY(Number(event.target.value))}
+                />
+              </label>
+              <button type="button" className={styles.primary} onClick={savePhoto} disabled={savingPhoto}>
+                {savingPhoto ? "Salvando..." : "Salvar jogador"}
+              </button>
+              <button
+                type="button"
+                className={styles.smallBtn}
+                onClick={() => setCameraOpen(true)}
+                disabled={replacingPhoto}
+              >
+                Tirar foto
+              </button>
+              <button
+                type="button"
+                className={styles.smallBtn}
+                onClick={() => fileRef.current?.click()}
+                disabled={replacingPhoto}
+              >
+                {replacingPhoto ? "Enviando foto..." : photoUrl ? "Trocar foto" : "Adicionar foto"}
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void replacePhoto(file);
+                  event.target.value = "";
+                }}
+              />
 
-          <button type="button" className={styles.danger} onClick={deletePlayer} disabled={deleting}>
-            {deleting ? "Excluindo..." : "Excluir jogador"}
-          </button>
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
+              <button type="button" className={styles.danger} onClick={deletePlayer} disabled={deleting}>
+                {deleting ? "Excluindo..." : "Excluir jogador"}
+              </button>
+              <p className={styles.error} role="alert">
+                {error}
+              </p>
+            </div>
+          </div>
         </div>
-      </div>
-    </dialog>
-    <CameraDialog
-      open={cameraOpen}
-      onClose={() => setCameraOpen(false)}
-      onCapture={(file) => void replacePhoto(file)}
-    />
+      </dialog>
+      <CameraDialog
+        open={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCapture={(file) => void replacePhoto(file)}
+      />
     </>
   );
 }

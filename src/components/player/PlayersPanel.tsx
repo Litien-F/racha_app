@@ -21,6 +21,7 @@ import { AttrScoreInput } from "@/components/player/AttrScoreInput";
 import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard, PlayerCardBox } from "@/components/player/PlayerCard";
 import { PlayerDetailDialog } from "@/components/player/PlayerDetailDialog";
+import { PlayerVoteDialog } from "@/components/player/PlayerVoteDialog";
 import { OptionList } from "@/components/ui/OptionList";
 import styles from "./PlayersPanel.module.css";
 
@@ -46,7 +47,9 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
   const [photoY, setPhotoY] = useState(DEFAULT_PHOTO_Y);
   const [query, setQuery] = useState("");
   const [roster, setRoster] = useState(players);
-  const [selected, setSelected] = useState<Player | null>(null);
+  const [flippedId, setFlippedId] = useState<string | null>(null);
+  const [voting, setVoting] = useState<Player | null>(null);
+  const [editing, setEditing] = useState<Player | null>(null);
   const [error, setError] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -181,7 +184,10 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
       }
       if (data.players) {
         setRoster(data.players);
-        setSelected((current) =>
+        setVoting((current) =>
+          current ? data.players?.find((player) => player.id === current.id) ?? current : current,
+        );
+        setEditing((current) =>
           current ? data.players?.find((player) => player.id === current.id) ?? current : current,
         );
       }
@@ -343,7 +349,9 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
                 key={player.id}
                 player={player}
                 dimmed={!player.confirmed}
-                onOpen={() => setSelected(player)}
+                flipped={flippedId === player.id}
+                onToggleFlip={() => setFlippedId((current) => (current === player.id ? null : player.id))}
+                onVote={() => setVoting(player)}
               >
                 <button
                   type="button"
@@ -352,6 +360,9 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
                   onClick={() => togglePresence(player)}
                 >
                   {player.confirmed ? "Confirmado" : "Ausente"}
+                </button>
+                <button type="button" className={styles.smallBtn} onClick={() => setEditing(player)}>
+                  Foto
                 </button>
                 <button type="button" className={styles.danger} onClick={() => deleteFromRoster(player)}>
                   Excluir
@@ -362,23 +373,33 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
         )}
       </div>
 
-      {selected ? (
-        <PlayerDetailDialog
+      {voting ? (
+        <PlayerVoteDialog
           rachaId={rachaId}
-          player={selected}
-          onClose={() => setSelected(null)}
-          onSaved={() => window.location.reload()}
+          player={voting}
+          roster={roster}
+          onClose={() => setVoting(null)}
           onVoted={(average) => {
             setRoster((current) =>
-              current.map((player) => (player.id === selected.id ? { ...player, voteAverage: average } : player)),
+              current.map((player) => (player.id === voting.id ? { ...player, voteAverage: average } : player)),
             );
-            setSelected((current) => (current ? { ...current, voteAverage: average } : current));
+            setVoting((current) => (current ? { ...current, voteAverage: average } : current));
+            setFlippedId(voting.id);
           }}
+        />
+      ) : null}
+
+      {editing ? (
+        <PlayerDetailDialog
+          rachaId={rachaId}
+          player={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => window.location.reload()}
           onPhotoReplaced={(photoUrl) => {
             setRoster((current) =>
-              current.map((player) => (player.id === selected.id ? { ...player, photoUrl } : player)),
+              current.map((player) => (player.id === editing.id ? { ...player, photoUrl } : player)),
             );
-            setSelected((current) => (current ? { ...current, photoUrl } : current));
+            setEditing((current) => (current ? { ...current, photoUrl } : current));
           }}
         />
       ) : null}
