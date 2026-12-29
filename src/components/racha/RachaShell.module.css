@@ -67,21 +67,37 @@
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 18px 0;
   overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
   border-bottom: 3px solid transparent;
   padding: 12px 16px;
   color: #d5cbba;
   font-weight: 600;
   white-space: nowrap;
   min-height: 44px;
+  min-width: 44px;
   text-decoration: none;
   cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .tab {
+    padding: 12px 12px;
+  }
 }
 
 .tab[aria-selected="true"] {
