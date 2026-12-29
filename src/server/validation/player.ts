@@ -1,17 +1,30 @@
 import { z } from "zod";
-import { PLAYER_POSITIONS } from "@/domain/player";
+import { parseInitialPlayerAttr, PLAYER_POSITIONS } from "@/domain/player";
+import { parseVoteAttr } from "@/domain/vote";
 
-const attrSchema = z.coerce
-  .number()
-  .min(1, "As valências vão de 1 a 5.")
-  .max(5, "As valências vão de 1 a 5.")
-  .refine((value) => Number.isInteger(value * 2), "As valências usam passo de 0,5.");
+const attrSchema = z.unknown().transform((value, ctx) => {
+  const parsed = parseInitialPlayerAttr(value);
+  if (parsed === null) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Confira as notas do jogador.",
+    });
+    return z.NEVER;
+  }
+  return parsed;
+});
 
-const voteAttrSchema = z.coerce
-  .number()
-  .int("O voto usa notas inteiras de 1 a 5.")
-  .min(1, "O voto vai de 1 a 5.")
-  .max(5, "O voto vai de 1 a 5.");
+const voteAttrSchema = z.unknown().transform((value, ctx) => {
+  const parsed = parseVoteAttr(value);
+  if (parsed === null) {
+    ctx.addIssue({
+      code: "custom",
+      message: "As notas do voto vão de 1 a 5, só em números inteiros.",
+    });
+    return z.NEVER;
+  }
+  return parsed;
+});
 
 const photoFocusSchema = z.coerce.number().min(0).max(100);
 
@@ -40,27 +53,17 @@ export const updatePhotoFocusSchema = z.object({
   photoY: photoFocusSchema,
 });
 
-export const createVoteSchema = z
-  .object({
-    anonymous: z.boolean(),
-    voterName: z.string().trim().max(30, "O nome deve ter no máximo 30 caracteres.").optional().nullable(),
-    attack: voteAttrSchema,
-    speed: voteAttrSchema,
-    defense: voteAttrSchema,
-    technique: voteAttrSchema,
-    strength: voteAttrSchema,
-  })
-  .superRefine((value, ctx) => {
-    if (value.anonymous) return;
-    const name = value.voterName?.trim() ?? "";
-    if (name.length < 2) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["voterName"],
-        message: "Informe o nome do votante ou escolha voto anônimo.",
-      });
-    }
-  });
+export const createVoteSchema = z.object({
+  voterPlayerId: z
+    .string({ error: "Selecione o seu nome na lista de jogadores." })
+    .trim()
+    .regex(/^[a-fA-F0-9]{24}$/, "Selecione o seu nome na lista de jogadores."),
+  attack: voteAttrSchema,
+  speed: voteAttrSchema,
+  defense: voteAttrSchema,
+  technique: voteAttrSchema,
+  strength: voteAttrSchema,
+});
 
 export type CreatePlayerInput = z.infer<typeof createPlayerSchema>;
 export type CreateVoteInput = z.infer<typeof createVoteSchema>;

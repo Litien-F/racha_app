@@ -49,6 +49,7 @@ export function CreateRachaForm() {
     <main className={styles.center}>
       <form className={styles.panel} onSubmit={onSubmit} noValidate>
         <div>
+          <p className={styles.brand}>Nosso Racha</p>
           <h1>Criar racha</h1>
           <p className={styles.muted}>Defina o nome e o formato. O formato é a quantidade de jogadores na linha, sem contar o goleiro.</p>
         </div>

@@ -24,12 +24,16 @@ const playerDocSchema = z.object({
   technique: attr,
   strength: attr,
   confirmed: z.boolean(),
-  photoUrl: z.string().min(1),
+  photoUrl: z.string().min(1).nullable().optional(),
   photoX: z.number().min(0).max(100).optional(),
   photoY: z.number().min(0).max(100).optional(),
 });
 
-export function mapPlayerDoc(doc: unknown, voteAverage: PlayerVoteAverage | null = null): Player | null {
+export function mapPlayerDoc(
+  doc: unknown,
+  voteAverage: PlayerVoteAverage | null = null,
+  hasPhoto = false,
+): Player | null {
   const parsed = playerDocSchema.safeParse(doc);
   if (!parsed.success) {
     return null;
@@ -51,7 +55,7 @@ export function mapPlayerDoc(doc: unknown, voteAverage: PlayerVoteAverage | null
       strength: parsed.data.strength,
     },
     confirmed: parsed.data.confirmed,
-    photoUrl: playerPhotoUrl(rachaId, id),
+    photoUrl: hasPhoto ? playerPhotoUrl(rachaId, id) : null,
     photoX: clampPhotoFocus(parsed.data.photoX ?? DEFAULT_PHOTO_X),
     photoY: clampPhotoFocus(parsed.data.photoY ?? DEFAULT_PHOTO_Y),
     voteAverage,

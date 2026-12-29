@@ -17,6 +17,10 @@ body {
   min-height: 100%;
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   color: var(--text);
@@ -63,8 +67,7 @@ html[data-theme="fortaleza"] {
   --on-accent: #ffffff;
 }
 
-html[data-theme="jesus"],
-html[data-theme="aura"] {
+html[data-theme="jesus"] {
   --accent: #f4f1ea;
   --on-accent: #111111;
 }

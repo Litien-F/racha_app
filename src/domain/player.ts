@@ -37,7 +37,7 @@ export type Player = {
   position: PlayerPosition;
   attributes: PlayerAttributes;
   confirmed: boolean;
-  photoUrl: string;
+  photoUrl: string | null;
   photoX: number;
   photoY: number;
   voteAverage: PlayerVoteAverage | null;
@@ -52,6 +52,67 @@ export function playerOverall(attributes: PlayerAttributes): number {
   const total =
     attributes.attack + attributes.speed + attributes.defense + attributes.technique + attributes.strength;
   return total / 5;
+}
+
+export function playerCardAttributes(
+  player: Pick<Player, "attributes"> & { voteAverage?: PlayerVoteAverage | null },
+): PlayerAttributes {
+  return player.voteAverage?.attributes ?? player.attributes;
+}
+
+export function playerCardOverall(
+  player: Pick<Player, "attributes"> & { voteAverage?: PlayerVoteAverage | null },
+): number {
+  return player.voteAverage?.overall ?? playerOverall(player.attributes);
+}
+
+export function formatCardStat(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+export const INITIAL_ATTR_MIN = 1;
+export const INITIAL_ATTR_MAX = 3;
+export const INITIAL_ATTR_STEP = 1;
+export const DEFAULT_INITIAL_ATTR = 3;
+
+export function isInitialPlayerAttr(value: number): boolean {
+  return Number.isInteger(value) && value >= INITIAL_ATTR_MIN && value <= INITIAL_ATTR_MAX;
+}
+
+export function parseInitialPlayerAttr(raw: unknown): number | null {
+  if (typeof raw === "number") {
+    return isInitialPlayerAttr(raw) ? raw : null;
+  }
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim();
+  if (!/^[1-3]$/.test(normalized)) return null;
+  return Number(normalized);
+}
+
+export function clampInitialPlayerAttr(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_INITIAL_ATTR;
+  return Math.min(INITIAL_ATTR_MAX, Math.max(INITIAL_ATTR_MIN, Math.round(value)));
+}
+
+export function stepInitialPlayerAttr(value: number, direction: -1 | 1): number {
+  return clampInitialPlayerAttr(value + direction * INITIAL_ATTR_STEP);
+}
+
+export function parseInitialAttrInputs(attributes: PlayerAttributes): PlayerAttributes | null {
+  const parsed = {} as PlayerAttributes;
+  for (const item of PLAYER_ATTRS) {
+    const value = parseInitialPlayerAttr(attributes[item.key]);
+    if (value === null) return null;
+    parsed[item.key] = value;
+  }
+  return parsed;
+}
+
+export function playerNameTaken(players: Array<Pick<Player, "name">>, name: string): boolean {
+  const needle = name.trim().toLowerCase();
+  if (!needle) return false;
+  return players.some((player) => player.name.trim().toLowerCase() === needle);
 }
 
 export function cardTier(overall: number): "special" | "gold" {

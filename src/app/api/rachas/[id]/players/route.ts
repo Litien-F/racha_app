@@ -2,10 +2,16 @@ import { jsonError, AppError } from "@/server/http/errors";
 import { requireRacha } from "@/server/http/requireRacha";
 import { detectImageType } from "@/server/images/detectImageType";
 import { preparePlayerPhoto } from "@/server/images/preparePlayerPhoto";
-import { createPlayer, deletePlayerInRacha, listPlayersByRacha } from "@/server/repositories/playerRepository";
+import {
+  createPlayer,
+  deletePlayerInRacha,
+  listPlayersByRacha,
+  markAllPlayersAbsent,
+  markPlayerHasPhoto,
+} from "@/server/repositories/playerRepository";
 import { assertRateLimit, clientKey } from "@/server/security/rateLimit";
 import { deletePlayerPhoto, savePlayerPhoto } from "@/server/storage/playerPhotos";
-import { createPlayerSchema } from "@/server/validation/player";
+import { createPlayerSchema, updatePresenceSchema } from "@/server/validation/player";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -18,10 +24,37 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   }
 }
 
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    assertRateLimit(clientKey(request, "players-presence"), 20, 60_000);
+    const { id } = await params;
+    await requireRacha(id);
+
+    const body = await request.json().catch(() => null);
+    const parsed = updatePresenceSchema.safeParse(body);
+    if (!parsed.success || parsed.data.confirmed) {
+      throw new AppError("Informe que todos os jogadores devem ficar ausentes.", 400);
+    }
+
+    const updated = await markAllPlayersAbsent(id);
+    const players = await listPlayersByRacha(id);
+    return Response.json({ updated, players });
+  } catch (error) {
+    return jsonError(error);
+  }
+}
+
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    assertRateLimit(clientKey(request, "create-player"), 30, 60_000);
     const { id } = await params;
+    try {
+      assertRateLimit(clientKey(request, `create-player:${id}`), 120, 60_000);
+    } catch (error) {
+      if (error instanceof AppError && error.status === 429) {
+        throw new AppError("Não foi possível cadastrar o jogador.", 429);
+      }
+      throw error;
+    }
     await requireRacha(id);
 
     const form = await request.formData();
@@ -41,26 +74,27 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
 
     const file = form.get("photo");
-    if (!(file instanceof File)) {
-      throw new AppError("A foto é obrigatória: tire uma foto ou escolha um arquivo.", 400);
+    const hasPhoto = file instanceof File && file.size > 0;
+    const player = await createPlayer(id, parsed.data);
+
+    if (!hasPhoto) {
+      return Response.json({ player }, { status: 201 });
     }
 
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const photo = await preparePlayerPhoto({
-      bytes,
-      declaredMime: file.type || detectImageType(bytes) || "",
-    });
-
-    const player = await createPlayer(id, parsed.data);
     try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const photo = await preparePlayerPhoto({
+        bytes,
+        declaredMime: file.type || detectImageType(bytes) || "",
+      });
       await savePlayerPhoto(id, player.id, photo);
+      const saved = await markPlayerHasPhoto(id, player.id);
+      return Response.json({ player: saved }, { status: 201 });
     } catch (error) {
       await deletePlayerInRacha(id, player.id);
       await deletePlayerPhoto(id, player.id);
       throw error;
     }
-
-    return Response.json({ player }, { status: 201 });
   } catch (error) {
     return jsonError(error);
   }

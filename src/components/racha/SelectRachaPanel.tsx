@@ -12,6 +12,7 @@ export function SelectRachaPanel({ rachas, error }: SelectRachaPanelProps) {
     <main className={styles.center}>
       <section className={styles.panel}>
         <div>
+          <p className={styles.brand}>Nosso Racha</p>
           <h1>Selecione seu racha</h1>
           <p className={styles.muted}>Escolha um racha existente ou crie um novo.</p>
         </div>

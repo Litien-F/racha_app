@@ -1,16 +1,21 @@
-import type { CSSProperties, PointerEvent, ReactNode } from "react";
+"use client";
+
+import { useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
   DEFAULT_PHOTO_X,
   DEFAULT_PHOTO_Y,
   PLAYER_ATTRS,
   POSITION_SHORT,
   cardTier,
-  playerOverall,
+  formatCardStat,
+  playerCardAttributes,
+  playerCardOverall,
   type Player,
   type PlayerAttributes,
   type PlayerPosition,
   type PlayerVoteAverage,
 } from "@/domain/player";
+import { SkillRadar } from "@/components/player/SkillRadar";
 import styles from "./PlayerCard.module.css";
 
 type CardPlayer = {
@@ -40,10 +45,13 @@ export function PlayerCard({
   onPhotoPointerMove?: (event: PointerEvent<HTMLDivElement>) => void;
   onPhotoPointerUp?: (event: PointerEvent<HTMLDivElement>) => void;
 }) {
-  const overall = playerOverall(player.attributes);
+  const attributes = playerCardAttributes(player);
+  const overall = playerCardOverall(player);
   const tier = cardTier(overall);
   const photoX = player.photoX ?? DEFAULT_PHOTO_X;
   const photoY = player.photoY ?? DEFAULT_PHOTO_Y;
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
+  const photoFailed = Boolean(player.photoUrl) && failedPhotoUrl === player.photoUrl;
   const photoStyle = {
     objectFit: "cover",
     objectPosition: `${photoX}% ${photoY}%`,
@@ -67,10 +75,17 @@ export function PlayerCard({
           onPointerUp={interactivePhoto ? onPhotoPointerUp : undefined}
           onPointerCancel={interactivePhoto ? onPhotoPointerUp : undefined}
         >
-          {player.photoUrl ? (
+          {player.photoUrl && !photoFailed ? (
             // Player photos are served by our API after sanitizing; next/image is unnecessary here.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={player.photoUrl} alt={`Foto de ${player.name}`} width={180} height={240} style={photoStyle} />
+            <img
+              src={player.photoUrl}
+              alt={`Foto de ${player.name}`}
+              width={180}
+              height={240}
+              style={photoStyle}
+              onError={() => setFailedPhotoUrl(player.photoUrl ?? null)}
+            />
           ) : (
             <svg className={styles.placeholder} viewBox="0 0 64 64" aria-hidden="true">
               <circle cx="32" cy="20" r="11" />
@@ -84,7 +99,7 @@ export function PlayerCard({
             {LEFT.map((key) => (
               <div key={key}>
                 <span>{ATTR_MAP[key].short}</span>
-                <b>{player.attributes[key]}</b>
+                <b>{formatCardStat(attributes[key])}</b>
               </div>
             ))}
           </div>
@@ -92,7 +107,7 @@ export function PlayerCard({
             {RIGHT.map((key) => (
               <div key={key}>
                 <span>{ATTR_MAP[key].short}</span>
-                <b>{player.attributes[key]}</b>
+                <b>{formatCardStat(attributes[key])}</b>
               </div>
             ))}
           </div>
@@ -108,20 +123,80 @@ export function PlayerCard({
   );
 }
 
+function PlayerCardBack({
+  player,
+  onVote,
+  onFlipBack,
+}: {
+  player: Player;
+  onVote: () => void;
+  onFlipBack: () => void;
+}) {
+  const overall = playerCardOverall(player);
+  const tier = cardTier(overall);
+
+  return (
+    <div className={`${styles.card} ${styles.backCard} ${styles[tier]}`}>
+      <div className={styles.inner}>
+        <button
+          type="button"
+          className={styles.backFlip}
+          onClick={onFlipBack}
+          aria-label={`Voltar a frente do card de ${player.name}`}
+        >
+          <span className={styles.backName}>{player.name}</span>
+          <SkillRadar player={player} />
+        </button>
+        <button type="button" className={styles.voteBtn} onClick={onVote}>
+          Votar em jogador
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function PlayerCardBox({
   player,
   dimmed,
   children,
+  flipped,
+  onToggleFlip,
+  onVote,
   onOpen,
 }: {
   player: Player;
   dimmed?: boolean;
   children?: ReactNode;
+  flipped?: boolean;
+  onToggleFlip?: () => void;
+  onVote?: () => void;
   onOpen?: () => void;
 }) {
+  const canFlip = Boolean(onToggleFlip && onVote);
+
   return (
     <div className={`${styles.box} ${dimmed ? styles.out : ""}`}>
-      {onOpen ? (
+      {canFlip ? (
+        <div className={`${styles.flip} ${flipped ? styles.flipped : ""}`}>
+          <div className={styles.flipInner}>
+            <div className={styles.flipFront} aria-hidden={Boolean(flipped)}>
+              <button
+                type="button"
+                className={styles.open}
+                onClick={onToggleFlip}
+                aria-pressed={Boolean(flipped)}
+                aria-label={`Abrir gráfico de ${player.name}`}
+                tabIndex={flipped ? -1 : 0}
+              >
+                <PlayerCard player={player} />
+              </button>
+            </div>
+            <div className={styles.flipBack} aria-hidden={!flipped}>
+              <PlayerCardBack player={player} onVote={onVote!} onFlipBack={onToggleFlip!} />
+            </div>
+          </div>
+        </div>
+      ) : onOpen ? (
         <button type="button" className={styles.open} onClick={onOpen} aria-label={`Abrir card de ${player.name}`}>
           <PlayerCard player={player} />
         </button>

@@ -1,4 +1,4 @@
-import { playerOverall, type Player } from "@/domain/player";
+import { playerCardOverall, type Player } from "@/domain/player";
 
 export type FriendlyStep = "kind" | "setup" | "line" | "apt1" | "apt2" | "manual" | "result";
 
@@ -49,7 +49,7 @@ export function friendlyNamesError(name1: string, name2: string): string {
 }
 
 function byOverall(a: Player, b: Player): number {
-  return playerOverall(b.attributes) - playerOverall(a.attributes) || a.name.localeCompare(b.name);
+  return playerCardOverall(b) - playerCardOverall(a) || a.name.localeCompare(b.name);
 }
 
 export function pickTeamFromPool(
@@ -124,7 +124,7 @@ export function friendlyRoster(
 }
 
 function teamSum(players: Player[]): number {
-  return players.reduce((total, player) => total + playerOverall(player.attributes), 0);
+  return players.reduce((total, player) => total + playerCardOverall(player), 0);
 }
 
 export function friendlySummary(input: {

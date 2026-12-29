@@ -34,10 +34,9 @@
 }
 
 .panel input,
-.panel select,
 .detailBody input,
-.detailBody select,
-.search {
+.search,
+.voterSelect {
   width: 100%;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -45,22 +44,79 @@
   padding: 10px 12px;
   min-height: 44px;
   color: #f4ede1;
+  font-size: 16px;
+}
+
+.voterSelect {
+  cursor: pointer;
+}
+
+.voteValue {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font-size: 1.05rem;
+  font-weight: 700;
 }
 
 .attrs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  overflow: visible;
 }
 
 .attrs label {
-  text-align: center;
+  text-align: left;
 }
 
-.attrs input,
-.attrs select {
-  padding: 8px 4px;
+.attrBox {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 44px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.attrStep {
+  flex: 0 0 44px;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4ede1;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.attrStep:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.panel .attrInput,
+.detailBody .attrInput,
+.attrInput {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   text-align: center;
+  font-size: 1.05rem;
 }
 
 .photoActions {
@@ -89,6 +145,14 @@
   font-weight: 600;
 }
 
+.smallBtn:disabled,
+.primary:disabled,
+.presence:disabled,
+.danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .danger {
   background: rgba(140, 70, 70, 0.22);
   border-color: rgba(196, 110, 110, 0.45);
@@ -113,6 +177,11 @@
 .preview {
   max-width: 196px;
   margin: 0 auto;
+}
+
+.detailGrid .preview {
+  width: 196px;
+  max-width: 100%;
 }
 
 .rosterHead {
@@ -180,7 +249,25 @@
   padding: 18px;
   width: min(720px, 94vw);
   max-height: 92vh;
+  max-height: 92dvh;
   overflow: auto;
+}
+
+.detailDialog {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  max-height: min(92vh, 92dvh);
+}
+
+.detailScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 14px 18px 18px;
 }
 
 .dialog::backdrop {
@@ -195,6 +282,16 @@
   margin: 10px 0;
 }
 
+.cameraMirrored {
+  transform: scaleX(-1);
+}
+
+.photoActions .smallBtn[aria-pressed="true"] {
+  background: rgba(227, 154, 99, 0.28);
+  border-color: #e39a63;
+  font-weight: 600;
+}
+
 .detailHead {
   display: flex;
   justify-content: space-between;
@@ -203,13 +300,32 @@
   margin-bottom: 14px;
 }
 
+.detailDialog .detailHead {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  padding: 14px 18px;
+  background: #101614;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
 .detailHead h2 {
   margin: 0;
 }
 
+.closeBtn {
+  position: relative;
+  z-index: 4;
+  flex: 0 0 auto;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
 .detailGrid {
   display: grid;
-  grid-template-columns: minmax(160px, 196px) 1fr;
+  grid-template-columns: 196px 1fr;
   gap: 16px;
   align-items: start;
 }
@@ -246,13 +362,36 @@
 .voteForm {
   display: grid;
   gap: 10px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.voteForm label {
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+  color: #d5cbba;
 }
 
 @media (max-width: 820px) {
   .split,
   .detailGrid {
     grid-template-columns: 1fr;
+  }
+
+  .attrs {
+    grid-template-columns: 1fr;
+  }
+
+  .attrStep {
+    flex-basis: 48px;
+    width: 48px;
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .attrBox,
+  .panel .attrInput,
+  .detailBody .attrInput,
+  .attrInput {
+    min-height: 48px;
   }
 }

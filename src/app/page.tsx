@@ -1,4 +1,3 @@
-import { AppBanner } from "@/components/layout/AppBanner";
 import { SelectRachaPanel } from "@/components/racha/SelectRachaPanel";
 import type { Racha } from "@/domain/racha";
 import { AppError } from "@/server/http/errors";
@@ -18,10 +17,5 @@ async function loadRachas(): Promise<{ rachas: Racha[]; error?: string }> {
 export default async function SelectRachaPage() {
   const { rachas, error } = await loadRachas();
 
-  return (
-    <>
-      <AppBanner />
-      <SelectRachaPanel rachas={rachas} error={error} />
-    </>
-  );
+  return <SelectRachaPanel rachas={rachas} error={error} />;
 }

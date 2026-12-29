@@ -9,29 +9,18 @@
 
 .photo {
   position: absolute;
-  inset: -4%;
-  background: url("/themes/stadium.png") center 42% / cover no-repeat;
-  transform: scale(1.06);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  transform: translateZ(0);
 }
 
-:global(html[data-theme="ceara"]) .photo {
-  background-image: url("/themes/ceara.jpg");
-  background-position: center center;
-}
-
-:global(html[data-theme="fortaleza"]) .photo {
-  background-image: url("/themes/fortaleza.jpg");
-  background-position: center center;
-}
-
+:global(html[data-theme="ceara"]) .photo,
+:global(html[data-theme="fortaleza"]) .photo,
 :global(html[data-theme="jesus"]) .photo {
-  background-image: url("/themes/jesus.jpg");
-  background-position: center center;
-}
-
-:global(html[data-theme="aura"]) .photo {
-  background-image: url("/themes/aura.jpg");
-  background-position: center center;
+  object-position: center center;
 }
 
 .vignette {

@@ -1,20 +1,29 @@
 "use client";
 
 import { FormEvent, PointerEvent, useMemo, useRef, useState } from "react";
+import { useParams } from "next/navigation";
 import {
   DEFAULT_PHOTO_X,
   DEFAULT_PHOTO_Y,
   PLAYER_ATTRS,
   PLAYER_POSITIONS,
   clampPhotoFocus,
+  parseInitialAttrInputs,
   playerMatchesQuery,
+  playerNameTaken,
   type Player,
   type PlayerAttrKey,
   type PlayerAttributes,
   type PlayerPosition,
 } from "@/domain/player";
+import { resolveCurrentRachaId } from "@/domain/currentRacha";
+import { readApiError, userFacingError } from "@/domain/userFacingError";
+import { AttrScoreInput } from "@/components/player/AttrScoreInput";
+import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard, PlayerCardBox } from "@/components/player/PlayerCard";
 import { PlayerDetailDialog } from "@/components/player/PlayerDetailDialog";
+import { PlayerVoteDialog } from "@/components/player/PlayerVoteDialog";
+import { OptionList } from "@/components/ui/OptionList";
 import styles from "./PlayersPanel.module.css";
 
 const DEFAULT_ATTRS: PlayerAttributes = {
@@ -25,24 +34,27 @@ const DEFAULT_ATTRS: PlayerAttributes = {
   strength: 3,
 };
 
+const POSITION_OPTIONS = PLAYER_POSITIONS.map((item) => ({ value: item, label: item }));
+
 export function PlayersPanel({ rachaId, players }: { rachaId: string; players: Player[] }) {
+  const params = useParams<{ id: string }>();
+  const currentRachaId = resolveCurrentRachaId(params.id, rachaId);
   const fileRef = useRef<HTMLInputElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const dragRef = useRef<{ x: number; y: number; photoX: number; photoY: number } | null>(null);
   const [name, setName] = useState("");
   const [position, setPosition] = useState<PlayerPosition>("Meia");
-  const [attributes, setAttributes] = useState<PlayerAttributes>(DEFAULT_ATTRS);
+  const [attributes, setAttributes] = useState(DEFAULT_ATTRS);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoX, setPhotoX] = useState(DEFAULT_PHOTO_X);
   const [photoY, setPhotoY] = useState(DEFAULT_PHOTO_Y);
   const [query, setQuery] = useState("");
   const [roster, setRoster] = useState(players);
-  const [selected, setSelected] = useState<Player | null>(null);
+  const [flippedId, setFlippedId] = useState<string | null>(null);
+  const [voting, setVoting] = useState<Player | null>(null);
+  const [editing, setEditing] = useState<Player | null>(null);
   const [error, setError] = useState("");
-  const [cameraError, setCameraError] = useState("");
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const visiblePlayers = useMemo(
@@ -55,11 +67,10 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
     [name, position, attributes, photoPreview, photoX, photoY],
   );
 
-  function setAttr(key: PlayerAttrKey, value: string) {
-    const parsed = Number(value);
+  function setAttr(key: PlayerAttrKey, value: number) {
     setAttributes((current) => ({
       ...current,
-      [key]: Number.isFinite(parsed) ? parsed : current[key],
+      [key]: value,
     }));
   }
 
@@ -100,57 +111,19 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
     dragRef.current = null;
   }
 
-  function stopCamera() {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-  }
-
-  async function openCamera() {
-    setCameraError("");
-    dialogRef.current?.showModal();
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
-    } catch {
-      setCameraError("Não foi possível acessar a câmera. Use 'Escolher arquivo'.");
-    }
-  }
-
-  function closeCamera() {
-    stopCamera();
-    dialogRef.current?.close();
-  }
-
-  async function capturePhoto() {
-    const video = videoRef.current;
-    if (!video?.videoWidth) return;
-    const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext("2d")?.drawImage(video, 0, 0);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
-    if (!blob) {
-      setCameraError("Não foi possível capturar a foto.");
-      return;
-    }
-    applyPhoto(new File([blob], "camera.jpg", { type: "image/jpeg" }));
-    closeCamera();
-  }
-
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (name.trim().length < 2) {
       setError("Informe o nome do jogador.");
       return;
     }
-    if (!photoFile) {
-      setError("A foto é obrigatória: tire uma foto ou escolha um arquivo.");
+    if (playerNameTaken(roster, name)) {
+      setError("Já existe um jogador com esse nome neste racha.");
+      return;
+    }
+    const parsedAttrs = parseInitialAttrInputs(attributes);
+    if (!parsedAttrs) {
+      setError("Confira as notas do jogador.");
       return;
     }
 
@@ -159,22 +132,24 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
     const form = new FormData();
     form.set("name", name.trim());
     form.set("position", position);
-    form.set("attack", String(attributes.attack));
-    form.set("speed", String(attributes.speed));
-    form.set("defense", String(attributes.defense));
-    form.set("technique", String(attributes.technique));
-    form.set("strength", String(attributes.strength));
+    form.set("attack", String(parsedAttrs.attack));
+    form.set("speed", String(parsedAttrs.speed));
+    form.set("defense", String(parsedAttrs.defense));
+    form.set("technique", String(parsedAttrs.technique));
+    form.set("strength", String(parsedAttrs.strength));
     form.set("photoX", String(photoX));
     form.set("photoY", String(photoY));
-    form.set("photo", photoFile);
+    if (photoFile) {
+      form.set("photo", photoFile);
+    }
 
     try {
-      const response = await fetch(`/api/rachas/${rachaId}/players`, { method: "POST", body: form });
-      const data = (await response.json()) as { error?: string };
+      const response = await fetch(`/api/rachas/${currentRachaId}/players`, { method: "POST", body: form });
       if (!response.ok) {
-        setError(data.error || "Não foi possível cadastrar o jogador.");
+        setError(await readApiError(response, "Não foi possível cadastrar o jogador."));
         return;
       }
+      await response.json().catch(() => null);
       setName("");
       setPosition("Meia");
       setAttributes(DEFAULT_ATTRS);
@@ -193,8 +168,38 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
     }
   }
 
+  async function markEveryoneAbsent() {
+    if (!window.confirm("Marcar todos os jogadores como ausentes? Use isso no fim do racha, para a próxima lista começar sem confirmações antigas.")) {
+      return;
+    }
+    try {
+      const response = await fetch(`/api/rachas/${currentRachaId}/players`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmed: false }),
+      });
+      const data = (await response.json()) as { error?: string; players?: Player[] };
+      if (!response.ok) {
+        setError(userFacingError(data.error, "Não foi possível ausentar os jogadores."));
+        return;
+      }
+      if (data.players) {
+        setRoster(data.players);
+        setVoting((current) =>
+          current ? data.players?.find((player) => player.id === current.id) ?? current : current,
+        );
+        setEditing((current) =>
+          current ? data.players?.find((player) => player.id === current.id) ?? current : current,
+        );
+      }
+      setError("");
+    } catch {
+      setError("Não foi possível ausentar os jogadores.");
+    }
+  }
+
   async function togglePresence(player: Player) {
-    const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}`, {
+    const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ confirmed: !player.confirmed }),
@@ -207,10 +212,10 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
   async function deleteFromRoster(player: Player) {
     if (!window.confirm(`Excluir ${player.name} deste racha?`)) return;
     try {
-      const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}`, { method: "DELETE" });
+      const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, { method: "DELETE" });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) {
-        setError(data.error || "Não foi possível excluir o jogador.");
+        setError(userFacingError(data.error, "Não foi possível excluir o jogador."));
         return;
       }
       window.location.reload();
@@ -227,41 +232,32 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
           <label htmlFor="pn">Nome / apelido</label>
           <input id="pn" maxLength={30} autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} />
         </div>
-        <div>
-          <label htmlFor="pp">Posição</label>
-          <select id="pp" value={position} onChange={(event) => setPosition(event.target.value as PlayerPosition)}>
-            {PLAYER_POSITIONS.map((item) => (
-              <option key={item}>{item}</option>
-            ))}
-          </select>
+        <OptionList
+          id="pp"
+          label="Posição"
+          value={position}
+          options={POSITION_OPTIONS}
+          onChange={(value) => setPosition(value as PlayerPosition)}
+        />
+        <div className={styles.attrs}>
+          {PLAYER_ATTRS.map((item) => (
+            <AttrScoreInput
+              key={item.key}
+              id={`a-${item.key}`}
+              label={item.short}
+              value={attributes[item.key]}
+              onChange={(value) => setAttr(item.key, value)}
+            />
+          ))}
         </div>
         <div>
-          <label>Valências (1 a 5)</label>
-          <div className={styles.attrs}>
-            {PLAYER_ATTRS.map((item) => (
-              <div key={item.key}>
-                <label htmlFor={`a-${item.key}`} title={item.label}>
-                  {item.short}
-                </label>
-                <input
-                  id={`a-${item.key}`}
-                  type="number"
-                  min={1}
-                  max={5}
-                  step={0.5}
-                  value={attributes[item.key]}
-                  aria-label={item.label}
-                  onChange={(event) => setAttr(item.key, event.target.value)}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-        <div>
-          <label>Foto do card (obrigatória)</label>
-          <p className={styles.hint}>Envie a foto com o rosto centralizado. Depois você pode arrastar a prévia para ajustar.</p>
+          <label>Foto do card (opcional)</label>
+          <p className={styles.hint}>
+            A foto pode ficar para depois. Ao clicar no card, dá para adicionar ou trocar a imagem e ajustar o
+            enquadramento.
+          </p>
           <div className={styles.photoActions}>
-            <button type="button" className={styles.smallBtn} onClick={openCamera}>
+            <button type="button" className={styles.smallBtn} onClick={() => setCameraOpen(true)}>
               Tirar foto
             </button>
             <button type="button" className={styles.smallBtn} onClick={() => fileRef.current?.click()}>
@@ -313,6 +309,16 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
               Ouro
             </span>
           </div>
+          {roster.length > 0 ? (
+            <button
+              type="button"
+              className={styles.smallBtn}
+              onClick={() => void markEveryoneAbsent()}
+              disabled={roster.every((player) => !player.confirmed)}
+            >
+              Ausentar todos
+            </button>
+          ) : null}
         </div>
         <div>
           <label htmlFor="player-search">Pesquisar jogadores</label>
@@ -341,7 +347,9 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
                 key={player.id}
                 player={player}
                 dimmed={!player.confirmed}
-                onOpen={() => setSelected(player)}
+                flipped={flippedId === player.id}
+                onToggleFlip={() => setFlippedId((current) => (current === player.id ? null : player.id))}
+                onVote={() => setVoting(player)}
               >
                 <button
                   type="button"
@@ -350,6 +358,9 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
                   onClick={() => togglePresence(player)}
                 >
                   {player.confirmed ? "Confirmado" : "Ausente"}
+                </button>
+                <button type="button" className={styles.smallBtn} onClick={() => setEditing(player)}>
+                  Foto
                 </button>
                 <button type="button" className={styles.danger} onClick={() => deleteFromRoster(player)}>
                   Excluir
@@ -360,36 +371,42 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
         )}
       </div>
 
-      {selected ? (
-        <PlayerDetailDialog
-          rachaId={rachaId}
-          player={selected}
-          onClose={() => setSelected(null)}
-          onSaved={() => window.location.reload()}
+      {voting ? (
+        <PlayerVoteDialog
+          rachaId={currentRachaId}
+          player={voting}
+          roster={roster}
+          onClose={() => setVoting(null)}
           onVoted={(average) => {
             setRoster((current) =>
-              current.map((player) => (player.id === selected.id ? { ...player, voteAverage: average } : player)),
+              current.map((player) => (player.id === voting.id ? { ...player, voteAverage: average } : player)),
             );
-            setSelected((current) => (current ? { ...current, voteAverage: average } : current));
+            setVoting((current) => (current ? { ...current, voteAverage: average } : current));
+            setFlippedId(voting.id);
           }}
         />
       ) : null}
 
-      <dialog ref={dialogRef} className={styles.dialog} aria-label="Tirar foto do jogador" onClose={stopCamera}>
-        <h2>Tirar foto</h2>
-        <video ref={videoRef} autoPlay playsInline muted />
-        <p className={styles.error} role="alert">
-          {cameraError}
-        </p>
-        <div className={styles.photoActions}>
-          <button type="button" className={styles.primary} onClick={capturePhoto}>
-            Capturar
-          </button>
-          <button type="button" className={styles.smallBtn} onClick={closeCamera}>
-            Cancelar
-          </button>
-        </div>
-      </dialog>
+      {editing ? (
+        <PlayerDetailDialog
+          rachaId={currentRachaId}
+          player={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => window.location.reload()}
+          onPhotoReplaced={(photoUrl) => {
+            setRoster((current) =>
+              current.map((player) => (player.id === editing.id ? { ...player, photoUrl } : player)),
+            );
+            setEditing((current) => (current ? { ...current, photoUrl } : current));
+          }}
+        />
+      ) : null}
+
+      <CameraDialog
+        open={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCapture={applyPhoto}
+      />
     </div>
   );
 }
