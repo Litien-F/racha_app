@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createPlayerSchema, createVoteSchema, updatePhotoFocusSchema, updatePresenceSchema } from "./player";
+import {
+  createPlayerSchema,
+  createVoteSchema,
+  updatePhotoFocusSchema,
+  updatePlayerProfileSchema,
+  updatePresenceSchema,
+} from "./player";
 
 describe("createPlayerSchema", () => {
   it("aceita jogador com notas inteiras 1, 2 ou 3", () => {
@@ -51,6 +57,19 @@ describe("updatePhotoFocusSchema", () => {
   it("aceita foco entre 0 e 100", () => {
     assert.equal(updatePhotoFocusSchema.parse({ photoX: 40, photoY: 62 }).photoX, 40);
     assert.equal(updatePhotoFocusSchema.safeParse({ photoX: -1, photoY: 50 }).success, false);
+  });
+});
+
+describe("updatePlayerProfileSchema", () => {
+  it("aceita nome e posição", () => {
+    const parsed = updatePlayerProfileSchema.parse({ name: "  Caio  ", position: "Atacante" });
+    assert.equal(parsed.name, "Caio");
+    assert.equal(parsed.position, "Atacante");
+  });
+
+  it("recusa nome curto e posição inválida", () => {
+    assert.equal(updatePlayerProfileSchema.safeParse({ name: "A", position: "Meia" }).success, false);
+    assert.equal(updatePlayerProfileSchema.safeParse({ name: "Caio", position: "Ponta" }).success, false);
   });
 });
 

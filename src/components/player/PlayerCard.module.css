@@ -225,7 +225,8 @@
 .flipBack .card,
 .flipFront .open,
 .flipBack .backFlip,
-.flipBack .voteBtn {
+.flipBack .voteBtn,
+.flipBack .backAction {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -301,7 +302,7 @@
 
 .radar {
   width: 100%;
-  max-width: 168px;
+  max-width: 132px;
   height: auto;
   display: block;
 }
@@ -334,7 +335,7 @@
 }
 
 .voteBtn {
-  margin: 6px 8px 10px;
+  margin: 6px 8px 6px;
   min-height: 44px;
   padding: 8px 10px;
   border-radius: 10px;
@@ -342,6 +343,25 @@
   background: #e39a63;
   color: #2a1a0c;
   font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.backActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0 8px 10px;
+}
+
+.backAction {
+  min-height: 44px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4ede1;
+  font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
 }

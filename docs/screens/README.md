@@ -20,5 +20,5 @@ Referência visual: [protótipo clicável](../prototypes/index.html).
 - Especial: jogador em destaque (overall alto, regra atual >= 3.4).
 - Ouro: demais jogadores.
 - Confirmado ou Ausente aparece fora da carta.
-- Clique no card gira a carta e mostra o gráfico de habilidades, com o botão Votar em jogador. Os números do card são só leitura.
+- Na frente do card fica só Confirmado/Ausente. Clique no card gira a carta e mostra o gráfico, Votar em jogador, Foto e Editar. Excluir fica dentro de Editar, com confirmação. Os números do card são só leitura.
 - Depois de um voto aceito, a votação fecha sozinha. O botão Fechar permanece no topo.

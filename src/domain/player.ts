@@ -109,10 +109,16 @@ export function parseInitialAttrInputs(attributes: PlayerAttributes): PlayerAttr
   return parsed;
 }
 
-export function playerNameTaken(players: Array<Pick<Player, "name">>, name: string): boolean {
+export function playerNameTaken(
+  players: Array<Pick<Player, "name"> & { id?: string }>,
+  name: string,
+  exceptId?: string,
+): boolean {
   const needle = name.trim().toLowerCase();
   if (!needle) return false;
-  return players.some((player) => player.name.trim().toLowerCase() === needle);
+  return players.some(
+    (player) => (!exceptId || player.id !== exceptId) && player.name.trim().toLowerCase() === needle,
+  );
 }
 
 export function cardTier(overall: number): "special" | "gold" {

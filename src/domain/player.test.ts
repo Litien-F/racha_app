@@ -92,5 +92,7 @@ describe("card stats", () => {
   it("reconhece nome repetido sem diferenciar maiúsculas", () => {
     assert.equal(playerNameTaken([{ name: "Leo" }], " leo "), true);
     assert.equal(playerNameTaken([{ name: "Leo" }], "Caio"), false);
+    assert.equal(playerNameTaken([{ id: "1", name: "Leo" }], "Leo", "1"), false);
+    assert.equal(playerNameTaken([{ id: "1", name: "Leo" }, { id: "2", name: "Caio" }], "Caio", "1"), true);
   });
 });

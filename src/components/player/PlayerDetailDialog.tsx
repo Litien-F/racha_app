@@ -39,7 +39,6 @@ export function PlayerDetailDialog({
   const [savingPhoto, setSavingPhoto] = useState(false);
   const [replacingPhoto, setReplacingPhoto] = useState(false);
   const [photoUrl, setPhotoUrl] = useState(player.photoUrl);
-  const [deleting, setDeleting] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
 
   useEffect(() => {
@@ -134,25 +133,6 @@ export function PlayerDetailDialog({
     }
   }
 
-  async function deletePlayer() {
-    if (!window.confirm(`Excluir ${player.name} deste racha?`)) return;
-    setDeleting(true);
-    setError("");
-    try {
-      const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, { method: "DELETE" });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        setError(userFacingError(data.error, "Não foi possível excluir o jogador."));
-        return;
-      }
-      onSaved();
-    } catch {
-      setError("Não foi possível excluir o jogador.");
-    } finally {
-      setDeleting(false);
-    }
-  }
-
   const draft = { ...player, photoUrl, photoX, photoY, voteAverage: average };
 
   return (
@@ -160,7 +140,7 @@ export function PlayerDetailDialog({
       <dialog
         ref={dialogRef}
         className={`${styles.dialog} ${styles.detailDialog}`}
-        aria-label={`Card de ${player.name}`}
+        aria-label={`Foto de ${player.name}`}
         onClose={onClose}
       >
         <div className={styles.detailHead}>
@@ -237,9 +217,6 @@ export function PlayerDetailDialog({
                 }}
               />
 
-              <button type="button" className={styles.danger} onClick={deletePlayer} disabled={deleting}>
-                {deleting ? "Excluindo..." : "Excluir jogador"}
-              </button>
               <p className={styles.error} role="alert">
                 {error}
               </p>

@@ -22,6 +22,7 @@ import { AttrScoreInput } from "@/components/player/AttrScoreInput";
 import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard, PlayerCardBox } from "@/components/player/PlayerCard";
 import { PlayerDetailDialog } from "@/components/player/PlayerDetailDialog";
+import { PlayerEditDialog } from "@/components/player/PlayerEditDialog";
 import { PlayerVoteDialog } from "@/components/player/PlayerVoteDialog";
 import { OptionList } from "@/components/ui/OptionList";
 import styles from "./PlayersPanel.module.css";
@@ -52,6 +53,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
   const [roster, setRoster] = useState(players);
   const [flippedId, setFlippedId] = useState<string | null>(null);
   const [voting, setVoting] = useState<Player | null>(null);
+  const [photoPlayer, setPhotoPlayer] = useState<Player | null>(null);
   const [editing, setEditing] = useState<Player | null>(null);
   const [error, setError] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -188,6 +190,9 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
         setVoting((current) =>
           current ? data.players?.find((player) => player.id === current.id) ?? current : current,
         );
+        setPhotoPlayer((current) =>
+          current ? data.players?.find((player) => player.id === current.id) ?? current : current,
+        );
         setEditing((current) =>
           current ? data.players?.find((player) => player.id === current.id) ?? current : current,
         );
@@ -206,21 +211,6 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
     });
     if (response.ok) {
       window.location.reload();
-    }
-  }
-
-  async function deleteFromRoster(player: Player) {
-    if (!window.confirm(`Excluir ${player.name} deste racha?`)) return;
-    try {
-      const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, { method: "DELETE" });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        setError(userFacingError(data.error, "Não foi possível excluir o jogador."));
-        return;
-      }
-      window.location.reload();
-    } catch {
-      setError("Não foi possível excluir o jogador.");
     }
   }
 
@@ -253,7 +243,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
         <div>
           <label>Foto do card (opcional)</label>
           <p className={styles.hint}>
-            A foto pode ficar para depois. Ao clicar no card, dá para adicionar ou trocar a imagem e ajustar o
+            A foto pode ficar para depois. Vire o card e use Foto para adicionar ou trocar a imagem e ajustar o
             enquadramento.
           </p>
           <div className={styles.photoActions}>
@@ -350,6 +340,8 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
                 flipped={flippedId === player.id}
                 onToggleFlip={() => setFlippedId((current) => (current === player.id ? null : player.id))}
                 onVote={() => setVoting(player)}
+                onPhoto={() => setPhotoPlayer(player)}
+                onEdit={() => setEditing(player)}
               >
                 <button
                   type="button"
@@ -358,12 +350,6 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
                   onClick={() => togglePresence(player)}
                 >
                   {player.confirmed ? "Confirmado" : "Ausente"}
-                </button>
-                <button type="button" className={styles.smallBtn} onClick={() => setEditing(player)}>
-                  Foto
-                </button>
-                <button type="button" className={styles.danger} onClick={() => deleteFromRoster(player)}>
-                  Excluir
                 </button>
               </PlayerCardBox>
             ))}
@@ -387,17 +373,35 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
         />
       ) : null}
 
-      {editing ? (
+      {photoPlayer ? (
         <PlayerDetailDialog
           rachaId={currentRachaId}
-          player={editing}
-          onClose={() => setEditing(null)}
+          player={photoPlayer}
+          onClose={() => setPhotoPlayer(null)}
           onSaved={() => window.location.reload()}
           onPhotoReplaced={(photoUrl) => {
             setRoster((current) =>
-              current.map((player) => (player.id === editing.id ? { ...player, photoUrl } : player)),
+              current.map((player) => (player.id === photoPlayer.id ? { ...player, photoUrl } : player)),
             );
-            setEditing((current) => (current ? { ...current, photoUrl } : current));
+            setPhotoPlayer((current) => (current ? { ...current, photoUrl } : current));
+          }}
+        />
+      ) : null}
+
+      {editing ? (
+        <PlayerEditDialog
+          rachaId={currentRachaId}
+          player={editing}
+          roster={roster}
+          onClose={() => setEditing(null)}
+          onSaved={(updated) => {
+            setRoster((current) => current.map((player) => (player.id === updated.id ? { ...player, ...updated } : player)));
+            setEditing(null);
+          }}
+          onDeleted={() => {
+            setRoster((current) => current.filter((player) => player.id !== editing.id));
+            setFlippedId((current) => (current === editing.id ? null : current));
+            setEditing(null);
           }}
         />
       ) : null}
