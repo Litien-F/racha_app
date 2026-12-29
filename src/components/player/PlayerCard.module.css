@@ -302,7 +302,7 @@
 
 .radar {
   width: 100%;
-  max-width: 132px;
+  max-width: 168px;
   height: auto;
   display: block;
 }
@@ -347,16 +347,10 @@
   touch-action: manipulation;
 }
 
-.backActions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin: 0 8px 10px;
-}
-
 .backAction {
+  margin: 0 8px 10px;
   min-height: 44px;
-  padding: 8px 6px;
+  padding: 8px 10px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.08);

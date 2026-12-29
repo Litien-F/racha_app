@@ -21,7 +21,6 @@ import { readApiError, userFacingError } from "@/domain/userFacingError";
 import { AttrScoreInput } from "@/components/player/AttrScoreInput";
 import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard, PlayerCardBox } from "@/components/player/PlayerCard";
-import { PlayerDetailDialog } from "@/components/player/PlayerDetailDialog";
 import { PlayerEditDialog } from "@/components/player/PlayerEditDialog";
 import { PlayerVoteDialog } from "@/components/player/PlayerVoteDialog";
 import { OptionList } from "@/components/ui/OptionList";
@@ -53,7 +52,6 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
   const [roster, setRoster] = useState(players);
   const [flippedId, setFlippedId] = useState<string | null>(null);
   const [voting, setVoting] = useState<Player | null>(null);
-  const [photoPlayer, setPhotoPlayer] = useState<Player | null>(null);
   const [editing, setEditing] = useState<Player | null>(null);
   const [error, setError] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -190,9 +188,6 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
         setVoting((current) =>
           current ? data.players?.find((player) => player.id === current.id) ?? current : current,
         );
-        setPhotoPlayer((current) =>
-          current ? data.players?.find((player) => player.id === current.id) ?? current : current,
-        );
         setEditing((current) =>
           current ? data.players?.find((player) => player.id === current.id) ?? current : current,
         );
@@ -243,7 +238,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
         <div>
           <label>Foto do card (opcional)</label>
           <p className={styles.hint}>
-            A foto pode ficar para depois. Vire o card e use Foto para adicionar ou trocar a imagem e ajustar o
+            A foto pode ficar para depois. Vire o card e use Editar para adicionar ou trocar a imagem e ajustar o
             enquadramento.
           </p>
           <div className={styles.photoActions}>
@@ -340,7 +335,6 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
                 flipped={flippedId === player.id}
                 onToggleFlip={() => setFlippedId((current) => (current === player.id ? null : player.id))}
                 onVote={() => setVoting(player)}
-                onPhoto={() => setPhotoPlayer(player)}
                 onEdit={() => setEditing(player)}
               >
                 <button
@@ -373,21 +367,6 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
         />
       ) : null}
 
-      {photoPlayer ? (
-        <PlayerDetailDialog
-          rachaId={currentRachaId}
-          player={photoPlayer}
-          onClose={() => setPhotoPlayer(null)}
-          onSaved={() => window.location.reload()}
-          onPhotoReplaced={(photoUrl) => {
-            setRoster((current) =>
-              current.map((player) => (player.id === photoPlayer.id ? { ...player, photoUrl } : player)),
-            );
-            setPhotoPlayer((current) => (current ? { ...current, photoUrl } : current));
-          }}
-        />
-      ) : null}
-
       {editing ? (
         <PlayerEditDialog
           rachaId={currentRachaId}
@@ -402,6 +381,12 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
             setRoster((current) => current.filter((player) => player.id !== editing.id));
             setFlippedId((current) => (current === editing.id ? null : current));
             setEditing(null);
+          }}
+          onPhotoReplaced={(photoUrl) => {
+            setRoster((current) =>
+              current.map((player) => (player.id === editing.id ? { ...player, photoUrl } : player)),
+            );
+            setEditing((current) => (current ? { ...current, photoUrl } : current));
           }}
         />
       ) : null}
