@@ -7,11 +7,10 @@ import {
   playerCardAttributes,
   playerCardOverall,
   playerMatchesQuery,
-  parsePlayerAttr,
+  parseInitialPlayerAttr,
   playerNameTaken,
   playerOverall,
-  isAllowedAttrDraft,
-  stepPlayerAttr,
+  stepInitialPlayerAttr,
 } from "./player";
 
 describe("playerOverall", () => {
@@ -68,35 +67,26 @@ describe("card stats", () => {
     assert.equal(formatCardStat(1.75), "1.8");
   });
 
-  it("lê notas com vírgula ou ponto", () => {
-    assert.equal(parsePlayerAttr("1"), 1);
-    assert.equal(parsePlayerAttr("1,5"), 1.5);
-    assert.equal(parsePlayerAttr("1.5"), 1.5);
-    assert.equal(parsePlayerAttr("3,5"), 3.5);
-    assert.equal(parsePlayerAttr("3.2"), null);
-    assert.equal(parsePlayerAttr("3,3"), null);
-    assert.equal(parsePlayerAttr("0,5"), null);
+  it("aceita só as notas inteiras 1, 2 ou 3 no cadastro", () => {
+    assert.equal(parseInitialPlayerAttr(1), 1);
+    assert.equal(parseInitialPlayerAttr("2"), 2);
+    assert.equal(parseInitialPlayerAttr("3"), 3);
+    assert.equal(parseInitialPlayerAttr(3.5), null);
+    assert.equal(parseInitialPlayerAttr("3,5"), null);
+    assert.equal(parseInitialPlayerAttr("3.5"), null);
+    assert.equal(parseInitialPlayerAttr("1,5"), null);
+    assert.equal(parseInitialPlayerAttr(4), null);
+    assert.equal(parseInitialPlayerAttr(5), null);
+    assert.equal(parseInitialPlayerAttr(0), null);
   });
 
-  it("anda de 0,5 em 0,5 e trava em 1 e 5", () => {
-    assert.equal(stepPlayerAttr("3", 1), "3,5");
-    assert.equal(stepPlayerAttr("3,5", 1), "4");
-    assert.equal(stepPlayerAttr("3", -1), "2,5");
-    assert.equal(stepPlayerAttr("1", -1), "1");
-    assert.equal(stepPlayerAttr("5", 1), "5");
-    assert.equal(stepPlayerAttr("3.5", -1), "3");
-  });
-
-  it("não aceita rascunho fora do passo de 0,5", () => {
-    assert.equal(isAllowedAttrDraft("3"), true);
-    assert.equal(isAllowedAttrDraft("3,"), true);
-    assert.equal(isAllowedAttrDraft("3,5"), true);
-    assert.equal(isAllowedAttrDraft("3.5"), true);
-    assert.equal(isAllowedAttrDraft("3,3"), false);
-    assert.equal(isAllowedAttrDraft("3.3"), false);
-    assert.equal(isAllowedAttrDraft("3.2"), false);
-    assert.equal(isAllowedAttrDraft("6"), false);
-    assert.equal(isAllowedAttrDraft("0"), false);
+  it("anda de 1 em 1 e trava em 1 e 3", () => {
+    assert.equal(stepInitialPlayerAttr(3, 1), 3);
+    assert.equal(stepInitialPlayerAttr(3, -1), 2);
+    assert.equal(stepInitialPlayerAttr(2, -1), 1);
+    assert.equal(stepInitialPlayerAttr(1, -1), 1);
+    assert.equal(stepInitialPlayerAttr(1, 1), 2);
+    assert.equal(stepInitialPlayerAttr(2, 1), 3);
   });
 
   it("reconhece nome repetido sem diferenciar maiúsculas", () => {

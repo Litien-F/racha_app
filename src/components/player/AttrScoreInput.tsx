@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  PLAYER_ATTR_MAX,
-  PLAYER_ATTR_MIN,
-  formatAttrInput,
-  isAllowedAttrDraft,
-  parsePlayerAttr,
-  stepPlayerAttr,
-} from "@/domain/player";
+import { INITIAL_ATTR_MAX, INITIAL_ATTR_MIN, stepInitialPlayerAttr } from "@/domain/player";
 import styles from "./PlayersPanel.module.css";
 
 export function AttrScoreInput({
@@ -18,17 +11,11 @@ export function AttrScoreInput({
 }: {
   id: string;
   label: string;
-  value: string;
-  onChange: (value: string) => void;
+  value: number;
+  onChange: (value: number) => void;
 }) {
-  const parsed = parsePlayerAttr(value);
-  const current = parsed ?? 3;
-  const atMin = parsed !== null && current <= PLAYER_ATTR_MIN;
-  const atMax = parsed !== null && current >= PLAYER_ATTR_MAX;
-
-  function commit(next: string) {
-    onChange(next);
-  }
+  const atMin = value <= INITIAL_ATTR_MIN;
+  const atMax = value >= INITIAL_ATTR_MAX;
 
   return (
     <div>
@@ -39,40 +26,19 @@ export function AttrScoreInput({
           className={styles.attrStep}
           aria-label={`Diminuir ${label}`}
           disabled={atMin}
-          onClick={() => commit(stepPlayerAttr(value, -1))}
+          onClick={() => onChange(stepInitialPlayerAttr(value, -1))}
         >
           −
         </button>
-        <input
-          id={id}
-          className={styles.attrInput}
-          type="text"
-          inputMode="decimal"
-          autoComplete="off"
-          enterKeyHint="next"
-          aria-label={label}
-          value={value}
-          onChange={(event) => {
-            const next = event.target.value;
-            if (isAllowedAttrDraft(next)) {
-              commit(next);
-            }
-          }}
-          onBlur={() => {
-            const next = parsePlayerAttr(value);
-            if (next !== null) {
-              commit(formatAttrInput(next));
-              return;
-            }
-            commit(formatAttrInput(current));
-          }}
-        />
+        <output id={id} className={styles.voteValue} aria-label={label}>
+          {value}
+        </output>
         <button
           type="button"
           className={styles.attrStep}
           aria-label={`Aumentar ${label}`}
           disabled={atMax}
-          onClick={() => commit(stepPlayerAttr(value, 1))}
+          onClick={() => onChange(stepInitialPlayerAttr(value, 1))}
         >
           +
         </button>

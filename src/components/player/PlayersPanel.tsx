@@ -1,26 +1,28 @@
 "use client";
 
 import { FormEvent, PointerEvent, useMemo, useRef, useState } from "react";
+import { useParams } from "next/navigation";
 import {
   DEFAULT_PHOTO_X,
   DEFAULT_PHOTO_Y,
   PLAYER_ATTRS,
   PLAYER_POSITIONS,
-  attrInputDefaults,
   clampPhotoFocus,
-  parseAttrInputs,
+  parseInitialAttrInputs,
   playerMatchesQuery,
   playerNameTaken,
-  previewAttrInputs,
   type Player,
   type PlayerAttrKey,
   type PlayerAttributes,
   type PlayerPosition,
 } from "@/domain/player";
+import { resolveCurrentRachaId } from "@/domain/currentRacha";
+import { readApiError, userFacingError } from "@/domain/userFacingError";
 import { AttrScoreInput } from "@/components/player/AttrScoreInput";
 import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard, PlayerCardBox } from "@/components/player/PlayerCard";
 import { PlayerDetailDialog } from "@/components/player/PlayerDetailDialog";
+import { PlayerVoteDialog } from "@/components/player/PlayerVoteDialog";
 import { OptionList } from "@/components/ui/OptionList";
 import styles from "./PlayersPanel.module.css";
 
@@ -35,18 +37,22 @@ const DEFAULT_ATTRS: PlayerAttributes = {
 const POSITION_OPTIONS = PLAYER_POSITIONS.map((item) => ({ value: item, label: item }));
 
 export function PlayersPanel({ rachaId, players }: { rachaId: string; players: Player[] }) {
+  const params = useParams<{ id: string }>();
+  const currentRachaId = resolveCurrentRachaId(params.id, rachaId);
   const fileRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ x: number; y: number; photoX: number; photoY: number } | null>(null);
   const [name, setName] = useState("");
   const [position, setPosition] = useState<PlayerPosition>("Meia");
-  const [attrInputs, setAttrInputs] = useState(attrInputDefaults(DEFAULT_ATTRS));
+  const [attributes, setAttributes] = useState(DEFAULT_ATTRS);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoX, setPhotoX] = useState(DEFAULT_PHOTO_X);
   const [photoY, setPhotoY] = useState(DEFAULT_PHOTO_Y);
   const [query, setQuery] = useState("");
   const [roster, setRoster] = useState(players);
-  const [selected, setSelected] = useState<Player | null>(null);
+  const [flippedId, setFlippedId] = useState<string | null>(null);
+  const [voting, setVoting] = useState<Player | null>(null);
+  const [editing, setEditing] = useState<Player | null>(null);
   const [error, setError] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -56,15 +62,13 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
     [roster, query],
   );
 
-  const attributes = useMemo(() => previewAttrInputs(attrInputs, DEFAULT_ATTRS), [attrInputs]);
-
   const draft = useMemo(
     () => ({ name, position, attributes, photoUrl: photoPreview, photoX, photoY }),
     [name, position, attributes, photoPreview, photoX, photoY],
   );
 
-  function setAttr(key: PlayerAttrKey, value: string) {
-    setAttrInputs((current) => ({
+  function setAttr(key: PlayerAttrKey, value: number) {
+    setAttributes((current) => ({
       ...current,
       [key]: value,
     }));
@@ -117,9 +121,9 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
       setError("Já existe um jogador com esse nome neste racha.");
       return;
     }
-    const parsedAttrs = parseAttrInputs(attrInputs);
+    const parsedAttrs = parseInitialAttrInputs(attributes);
     if (!parsedAttrs) {
-      setError("As valências vão de 1 a 5, com passo de 0,5. Use vírgula ou ponto.");
+      setError("Confira as notas do jogador.");
       return;
     }
 
@@ -140,15 +144,15 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
     }
 
     try {
-      const response = await fetch(`/api/rachas/${rachaId}/players`, { method: "POST", body: form });
-      const data = (await response.json()) as { error?: string };
+      const response = await fetch(`/api/rachas/${currentRachaId}/players`, { method: "POST", body: form });
       if (!response.ok) {
-        setError(data.error || "Não foi possível cadastrar o jogador.");
+        setError(await readApiError(response, "Não foi possível cadastrar o jogador."));
         return;
       }
+      await response.json().catch(() => null);
       setName("");
       setPosition("Meia");
-      setAttrInputs(attrInputDefaults(DEFAULT_ATTRS));
+      setAttributes(DEFAULT_ATTRS);
       setPhotoFile(null);
       setPhotoX(DEFAULT_PHOTO_X);
       setPhotoY(DEFAULT_PHOTO_Y);
@@ -169,19 +173,22 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
       return;
     }
     try {
-      const response = await fetch(`/api/rachas/${rachaId}/players`, {
+      const response = await fetch(`/api/rachas/${currentRachaId}/players`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ confirmed: false }),
       });
       const data = (await response.json()) as { error?: string; players?: Player[] };
       if (!response.ok) {
-        setError(data.error || "Não foi possível ausentar os jogadores.");
+        setError(userFacingError(data.error, "Não foi possível ausentar os jogadores."));
         return;
       }
       if (data.players) {
         setRoster(data.players);
-        setSelected((current) =>
+        setVoting((current) =>
+          current ? data.players?.find((player) => player.id === current.id) ?? current : current,
+        );
+        setEditing((current) =>
           current ? data.players?.find((player) => player.id === current.id) ?? current : current,
         );
       }
@@ -192,7 +199,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
   }
 
   async function togglePresence(player: Player) {
-    const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}`, {
+    const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ confirmed: !player.confirmed }),
@@ -205,10 +212,10 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
   async function deleteFromRoster(player: Player) {
     if (!window.confirm(`Excluir ${player.name} deste racha?`)) return;
     try {
-      const response = await fetch(`/api/rachas/${rachaId}/players/${player.id}`, { method: "DELETE" });
+      const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, { method: "DELETE" });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) {
-        setError(data.error || "Não foi possível excluir o jogador.");
+        setError(userFacingError(data.error, "Não foi possível excluir o jogador."));
         return;
       }
       window.location.reload();
@@ -232,19 +239,16 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
           options={POSITION_OPTIONS}
           onChange={(value) => setPosition(value as PlayerPosition)}
         />
-        <div>
-          <label>Valências (1 a 5). Use − e + de 0,5 em 0,5, ou digite 1, 1,5, 2 ou 3,5.</label>
-          <div className={styles.attrs}>
-            {PLAYER_ATTRS.map((item) => (
-              <AttrScoreInput
-                key={item.key}
-                id={`a-${item.key}`}
-                label={item.short}
-                value={attrInputs[item.key]}
-                onChange={(value) => setAttr(item.key, value)}
-              />
-            ))}
-          </div>
+        <div className={styles.attrs}>
+          {PLAYER_ATTRS.map((item) => (
+            <AttrScoreInput
+              key={item.key}
+              id={`a-${item.key}`}
+              label={item.short}
+              value={attributes[item.key]}
+              onChange={(value) => setAttr(item.key, value)}
+            />
+          ))}
         </div>
         <div>
           <label>Foto do card (opcional)</label>
@@ -343,7 +347,9 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
                 key={player.id}
                 player={player}
                 dimmed={!player.confirmed}
-                onOpen={() => setSelected(player)}
+                flipped={flippedId === player.id}
+                onToggleFlip={() => setFlippedId((current) => (current === player.id ? null : player.id))}
+                onVote={() => setVoting(player)}
               >
                 <button
                   type="button"
@@ -352,6 +358,9 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
                   onClick={() => togglePresence(player)}
                 >
                   {player.confirmed ? "Confirmado" : "Ausente"}
+                </button>
+                <button type="button" className={styles.smallBtn} onClick={() => setEditing(player)}>
+                  Foto
                 </button>
                 <button type="button" className={styles.danger} onClick={() => deleteFromRoster(player)}>
                   Excluir
@@ -362,23 +371,33 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
         )}
       </div>
 
-      {selected ? (
-        <PlayerDetailDialog
-          rachaId={rachaId}
-          player={selected}
-          onClose={() => setSelected(null)}
-          onSaved={() => window.location.reload()}
+      {voting ? (
+        <PlayerVoteDialog
+          rachaId={currentRachaId}
+          player={voting}
+          roster={roster}
+          onClose={() => setVoting(null)}
           onVoted={(average) => {
             setRoster((current) =>
-              current.map((player) => (player.id === selected.id ? { ...player, voteAverage: average } : player)),
+              current.map((player) => (player.id === voting.id ? { ...player, voteAverage: average } : player)),
             );
-            setSelected((current) => (current ? { ...current, voteAverage: average } : current));
+            setVoting((current) => (current ? { ...current, voteAverage: average } : current));
+            setFlippedId(voting.id);
           }}
+        />
+      ) : null}
+
+      {editing ? (
+        <PlayerDetailDialog
+          rachaId={currentRachaId}
+          player={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => window.location.reload()}
           onPhotoReplaced={(photoUrl) => {
             setRoster((current) =>
-              current.map((player) => (player.id === selected.id ? { ...player, photoUrl } : player)),
+              current.map((player) => (player.id === editing.id ? { ...player, photoUrl } : player)),
             );
-            setSelected((current) => (current ? { ...current, photoUrl } : current));
+            setEditing((current) => (current ? { ...current, photoUrl } : current));
           }}
         />
       ) : null}

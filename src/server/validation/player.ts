@@ -1,12 +1,25 @@
 import { z } from "zod";
-import { parsePlayerAttr, PLAYER_POSITIONS } from "@/domain/player";
+import { parseInitialPlayerAttr, PLAYER_POSITIONS } from "@/domain/player";
+import { parseVoteAttr } from "@/domain/vote";
 
 const attrSchema = z.unknown().transform((value, ctx) => {
-  const parsed = parsePlayerAttr(value);
+  const parsed = parseInitialPlayerAttr(value);
   if (parsed === null) {
     ctx.addIssue({
       code: "custom",
-      message: "As valências vão de 1 a 5, com passo de 0,5. Use vírgula ou ponto.",
+      message: "Confira as notas do jogador.",
+    });
+    return z.NEVER;
+  }
+  return parsed;
+});
+
+const voteAttrSchema = z.unknown().transform((value, ctx) => {
+  const parsed = parseVoteAttr(value);
+  if (parsed === null) {
+    ctx.addIssue({
+      code: "custom",
+      message: "As notas do voto vão de 1 a 5, só em números inteiros.",
     });
     return z.NEVER;
   }
@@ -40,27 +53,17 @@ export const updatePhotoFocusSchema = z.object({
   photoY: photoFocusSchema,
 });
 
-export const createVoteSchema = z
-  .object({
-    anonymous: z.boolean(),
-    voterName: z.string().trim().max(30, "O nome deve ter no máximo 30 caracteres.").optional().nullable(),
-    attack: attrSchema,
-    speed: attrSchema,
-    defense: attrSchema,
-    technique: attrSchema,
-    strength: attrSchema,
-  })
-  .superRefine((value, ctx) => {
-    if (value.anonymous) return;
-    const name = value.voterName?.trim() ?? "";
-    if (name.length < 2) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["voterName"],
-        message: "Informe o nome do votante ou escolha voto anônimo.",
-      });
-    }
-  });
+export const createVoteSchema = z.object({
+  voterPlayerId: z
+    .string({ error: "Selecione o seu nome na lista de jogadores." })
+    .trim()
+    .regex(/^[a-fA-F0-9]{24}$/, "Selecione o seu nome na lista de jogadores."),
+  attack: voteAttrSchema,
+  speed: voteAttrSchema,
+  defense: voteAttrSchema,
+  technique: voteAttrSchema,
+  strength: voteAttrSchema,
+});
 
 export type CreatePlayerInput = z.infer<typeof createPlayerSchema>;
 export type CreateVoteInput = z.infer<typeof createVoteSchema>;
