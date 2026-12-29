@@ -127,10 +127,12 @@ function PlayerCardBack({
   player,
   onVote,
   onFlipBack,
+  onEdit,
 }: {
   player: Player;
   onVote: () => void;
   onFlipBack: () => void;
+  onEdit: () => void;
 }) {
   const overall = playerCardOverall(player);
   const tier = cardTier(overall);
@@ -150,6 +152,9 @@ function PlayerCardBack({
         <button type="button" className={styles.voteBtn} onClick={onVote}>
           Votar em jogador
         </button>
+        <button type="button" className={styles.backAction} onClick={onEdit}>
+          Editar
+        </button>
       </div>
     </div>
   );
@@ -162,6 +167,7 @@ export function PlayerCardBox({
   flipped,
   onToggleFlip,
   onVote,
+  onEdit,
   onOpen,
 }: {
   player: Player;
@@ -170,9 +176,10 @@ export function PlayerCardBox({
   flipped?: boolean;
   onToggleFlip?: () => void;
   onVote?: () => void;
+  onEdit?: () => void;
   onOpen?: () => void;
 }) {
-  const canFlip = Boolean(onToggleFlip && onVote);
+  const canFlip = Boolean(onToggleFlip && onVote && onEdit);
 
   return (
     <div className={`${styles.box} ${dimmed ? styles.out : ""}`}>
@@ -192,7 +199,12 @@ export function PlayerCardBox({
               </button>
             </div>
             <div className={styles.flipBack} aria-hidden={!flipped}>
-              <PlayerCardBack player={player} onVote={onVote!} onFlipBack={onToggleFlip!} />
+              <PlayerCardBack
+                player={player}
+                onVote={onVote!}
+                onFlipBack={onToggleFlip!}
+                onEdit={onEdit!}
+              />
             </div>
           </div>
         </div>

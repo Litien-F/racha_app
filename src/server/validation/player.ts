@@ -53,6 +53,15 @@ export const updatePhotoFocusSchema = z.object({
   photoY: photoFocusSchema,
 });
 
+export const updatePlayerProfileSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Informe o nome do jogador.")
+    .max(30, "O nome deve ter no máximo 30 caracteres."),
+  position: z.enum(PLAYER_POSITIONS, { message: "Posição inválida." }),
+});
+
 export const createVoteSchema = z.object({
   voterPlayerId: z
     .string({ error: "Selecione o seu nome na lista de jogadores." })
@@ -67,3 +76,4 @@ export const createVoteSchema = z.object({
 
 export type CreatePlayerInput = z.infer<typeof createPlayerSchema>;
 export type CreateVoteInput = z.infer<typeof createVoteSchema>;
+export type UpdatePlayerProfileInput = z.infer<typeof updatePlayerProfileSchema>;

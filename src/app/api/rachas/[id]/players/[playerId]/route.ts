@@ -5,10 +5,11 @@ import {
   findPlayerInRacha,
   updatePlayerPhotoFocus,
   updatePlayerPresence,
+  updatePlayerProfile,
 } from "@/server/repositories/playerRepository";
 import { assertRateLimit, clientKey } from "@/server/security/rateLimit";
 import { deletePlayerPhoto } from "@/server/storage/playerPhotos";
-import { updatePhotoFocusSchema, updatePresenceSchema } from "@/server/validation/player";
+import { updatePhotoFocusSchema, updatePlayerProfileSchema, updatePresenceSchema } from "@/server/validation/player";
 
 export async function GET(
   _request: Request,
@@ -46,6 +47,12 @@ export async function PATCH(
     const photo = updatePhotoFocusSchema.safeParse(body);
     if (photo.success) {
       const player = await updatePlayerPhotoFocus(id, playerId, photo.data.photoX, photo.data.photoY);
+      return Response.json({ player });
+    }
+
+    const profile = updatePlayerProfileSchema.safeParse(body);
+    if (profile.success) {
+      const player = await updatePlayerProfile(id, playerId, profile.data);
       return Response.json({ player });
     }
 

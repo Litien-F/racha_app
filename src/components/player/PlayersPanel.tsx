@@ -21,7 +21,7 @@ import { readApiError, userFacingError } from "@/domain/userFacingError";
 import { AttrScoreInput } from "@/components/player/AttrScoreInput";
 import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard, PlayerCardBox } from "@/components/player/PlayerCard";
-import { PlayerDetailDialog } from "@/components/player/PlayerDetailDialog";
+import { PlayerEditDialog } from "@/components/player/PlayerEditDialog";
 import { PlayerVoteDialog } from "@/components/player/PlayerVoteDialog";
 import { OptionList } from "@/components/ui/OptionList";
 import styles from "./PlayersPanel.module.css";
@@ -209,21 +209,6 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
     }
   }
 
-  async function deleteFromRoster(player: Player) {
-    if (!window.confirm(`Excluir ${player.name} deste racha?`)) return;
-    try {
-      const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, { method: "DELETE" });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        setError(userFacingError(data.error, "Não foi possível excluir o jogador."));
-        return;
-      }
-      window.location.reload();
-    } catch {
-      setError("Não foi possível excluir o jogador.");
-    }
-  }
-
   return (
     <div className={styles.split}>
       <form className={styles.panel} onSubmit={onSubmit} noValidate>
@@ -253,7 +238,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
         <div>
           <label>Foto do card (opcional)</label>
           <p className={styles.hint}>
-            A foto pode ficar para depois. Ao clicar no card, dá para adicionar ou trocar a imagem e ajustar o
+            A foto pode ficar para depois. Vire o card e use Editar para adicionar ou trocar a imagem e ajustar o
             enquadramento.
           </p>
           <div className={styles.photoActions}>
@@ -350,6 +335,7 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
                 flipped={flippedId === player.id}
                 onToggleFlip={() => setFlippedId((current) => (current === player.id ? null : player.id))}
                 onVote={() => setVoting(player)}
+                onEdit={() => setEditing(player)}
               >
                 <button
                   type="button"
@@ -358,12 +344,6 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
                   onClick={() => togglePresence(player)}
                 >
                   {player.confirmed ? "Confirmado" : "Ausente"}
-                </button>
-                <button type="button" className={styles.smallBtn} onClick={() => setEditing(player)}>
-                  Foto
-                </button>
-                <button type="button" className={styles.danger} onClick={() => deleteFromRoster(player)}>
-                  Excluir
                 </button>
               </PlayerCardBox>
             ))}
@@ -388,11 +368,20 @@ export function PlayersPanel({ rachaId, players }: { rachaId: string; players: P
       ) : null}
 
       {editing ? (
-        <PlayerDetailDialog
+        <PlayerEditDialog
           rachaId={currentRachaId}
           player={editing}
+          roster={roster}
           onClose={() => setEditing(null)}
-          onSaved={() => window.location.reload()}
+          onSaved={(updated) => {
+            setRoster((current) => current.map((player) => (player.id === updated.id ? { ...player, ...updated } : player)));
+            setEditing(null);
+          }}
+          onDeleted={() => {
+            setRoster((current) => current.filter((player) => player.id !== editing.id));
+            setFlippedId((current) => (current === editing.id ? null : current));
+            setEditing(null);
+          }}
           onPhotoReplaced={(photoUrl) => {
             setRoster((current) =>
               current.map((player) => (player.id === editing.id ? { ...player, photoUrl } : player)),

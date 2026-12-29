@@ -8,7 +8,7 @@
 - Nome (único no racha), posição (Goleiro, Defensor, Meia, Atacante).
 - 5 valências com nota inicial inteira 1, 2 ou 3. O overall é a média.
 - No computador e no celular, a posição abre uma lista própria da tela. Cada nota tem − à esquerda e + à direita, dentro da caixa; cada clique soma ou tira 1. Menos não desce abaixo de 1. Mais não sobe acima de 3. Não há campo para digitar a nota.
-- Foto opcional, por câmera ou arquivo (JPEG, PNG, WebP, até 5 MB). A prévia do card aparece antes de salvar. Sem foto, o card mostra o desenho padrão e a foto pode ser adicionada depois, ao clicar no card.
+- Foto opcional, por câmera ou arquivo (JPEG, PNG, WebP, até 5 MB). A prévia do card aparece antes de salvar. Sem foto, o card mostra o desenho padrão e a foto pode ser adicionada depois, ao virar o card e usar Editar.
 - No celular, a câmera abre na traseira e dá para trocar entre câmera frontal e traseira. A frontal é corrigida se vier invertida, e a foto salva acompanha o que aparece na prévia.
 - A tela pede foto com o rosto centralizado. O enquadramento padrão fica centralizado; dá para arrastar a prévia e salvar o ajuste.
 - Não é permitido cadastrar de novo um jogador com o mesmo nome neste racha.
@@ -16,7 +16,8 @@
 **Elenco:**
 - Busca por nome ou posição.
 - Ausentar todos, com confirmação. No fim do racha, isso zera a presença para a próxima lista não herdar confirmações antigas.
-- Exclusão do jogador, com confirmação. A foto e os votos daquele jogador também saem.
+- Edição do nome, da posição e da foto, ao virar o card e usar Editar.
+- Exclusão do jogador dentro de Editar, com confirmação antes de apagar. A foto e os votos daquele jogador também saem.
 
 **Card:**
 - Carta premium 5:7: overall e posição no canto superior esquerdo, foto grande no centro, nome sobre a foto e atributos em duas colunas (ATA, DEF, FOR | VEL, TEC).
@@ -24,9 +25,9 @@
 - Com votos, o overall e cada campo (força, técnica e os demais) mostram a média das votações.
 - Os números do card são só leitura: não parecem campo e não abrem edição.
 - Especial: destaque, pela regra atual de overall alto (>= 3.4). Ouro: demais jogadores.
-- Confirmado/Ausente fica fora da carta e alterna a presença do dia. O botão Ausentar todos marca o elenco inteiro como ausente.
-- Ao clicar no card, ele gira e mostra o gráfico de habilidades no estilo PES. Abaixo do gráfico fica o botão Votar em jogador.
-- Foto, enquadramento e exclusão continuam pelos controles do elenco.
+- Na frente, Confirmado/Ausente fica fora da carta e alterna a presença do dia. O botão Ausentar todos marca o elenco inteiro como ausente.
+- Ao clicar no card, ele gira e mostra o gráfico de habilidades no estilo PES. Abaixo do gráfico ficam Votar em jogador e Editar.
+- Editar altera nome, posição, foto e enquadramento, e permite excluir o jogador, com confirmação antes de apagar.
 
 **Votação:**
 - Notas inteiras de 1 a 5 nas cinco valências. Só os botões − e +, de 1 em 1.

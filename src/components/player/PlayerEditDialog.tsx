@@ -1,30 +1,39 @@
 "use client";
 
-import { PointerEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, PointerEvent, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import {
+  PLAYER_POSITIONS,
   clampPhotoFocus,
+  playerNameTaken,
   playerPhotoUrl,
   type Player,
-  type PlayerVoteAverage,
+  type PlayerPosition,
 } from "@/domain/player";
 import { resolveCurrentRachaId } from "@/domain/currentRacha";
-import { userFacingError } from "@/domain/userFacingError";
+import { readApiError, userFacingError } from "@/domain/userFacingError";
 import { CameraDialog } from "@/components/player/CameraDialog";
 import { PlayerCard } from "@/components/player/PlayerCard";
+import { OptionList } from "@/components/ui/OptionList";
 import styles from "./PlayersPanel.module.css";
 
-export function PlayerDetailDialog({
+const POSITION_OPTIONS = PLAYER_POSITIONS.map((item) => ({ value: item, label: item }));
+
+export function PlayerEditDialog({
   rachaId,
   player,
+  roster,
   onClose,
   onSaved,
+  onDeleted,
   onPhotoReplaced,
 }: {
   rachaId: string;
   player: Player;
+  roster: Player[];
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (player: Player) => void;
+  onDeleted: () => void;
   onPhotoReplaced: (photoUrl: string) => void;
 }) {
   const params = useParams<{ id: string }>();
@@ -32,14 +41,16 @@ export function PlayerDetailDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ x: number; y: number; photoX: number; photoY: number } | null>(null);
+  const [name, setName] = useState(player.name);
+  const [position, setPosition] = useState<PlayerPosition>(player.position);
   const [photoX, setPhotoX] = useState(player.photoX);
   const [photoY, setPhotoY] = useState(player.photoY);
-  const [average] = useState<PlayerVoteAverage | null>(player.voteAverage);
-  const [error, setError] = useState("");
-  const [savingPhoto, setSavingPhoto] = useState(false);
-  const [replacingPhoto, setReplacingPhoto] = useState(false);
   const [photoUrl, setPhotoUrl] = useState(player.photoUrl);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [replacingPhoto, setReplacingPhoto] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
 
   useEffect(() => {
@@ -68,10 +79,8 @@ export function PlayerDetailDialog({
     const drag = dragRef.current;
     if (!drag) return;
     const box = event.currentTarget.getBoundingClientRect();
-    const nextX = clampPhotoFocus(drag.photoX - ((event.clientX - drag.x) / box.width) * 100);
-    const nextY = clampPhotoFocus(drag.photoY - ((event.clientY - drag.y) / box.height) * 100);
-    setPhotoX(nextX);
-    setPhotoY(nextY);
+    setPhotoX(clampPhotoFocus(drag.photoX - ((event.clientX - drag.x) / box.width) * 100));
+    setPhotoY(clampPhotoFocus(drag.photoY - ((event.clientY - drag.y) / box.height) * 100));
   }
 
   function onPhotoPointerUp() {
@@ -112,40 +121,64 @@ export function PlayerDetailDialog({
     }
   }
 
-  async function savePhoto() {
-    setSavingPhoto(true);
+  async function saveProfile(event: FormEvent) {
+    event.preventDefault();
+    if (name.trim().length < 2) {
+      setError("Informe o nome do jogador.");
+      return;
+    }
+    if (playerNameTaken(roster, name, player.id)) {
+      setError("Já existe um jogador com esse nome neste racha.");
+      return;
+    }
+
+    setSaving(true);
     setError("");
     try {
-      const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, {
+      const profileResponse = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ photoX, photoY }),
+        body: JSON.stringify({ name: name.trim(), position }),
       });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        setError(userFacingError(data.error, "Não foi possível salvar a posição da foto."));
+      const profileData = (await profileResponse.json()) as { error?: string; player?: Player };
+      if (!profileResponse.ok || !profileData.player) {
+        setError(userFacingError(profileData.error, "Não foi possível salvar o jogador."));
         return;
       }
-      onSaved();
+
+      let saved = { ...profileData.player, photoUrl, photoX, photoY };
+      if (photoUrl) {
+        const photoResponse = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ photoX, photoY }),
+        });
+        const photoData = (await photoResponse.json()) as { error?: string; player?: Player };
+        if (!photoResponse.ok || !photoData.player) {
+          setError(userFacingError(photoData.error, "Não foi possível salvar a posição da foto."));
+          return;
+        }
+        saved = { ...photoData.player, photoUrl };
+      }
+
+      onSaved(saved);
     } catch {
-      setError("Não foi possível salvar a posição da foto.");
+      setError("Não foi possível salvar o jogador.");
     } finally {
-      setSavingPhoto(false);
+      setSaving(false);
     }
   }
 
   async function deletePlayer() {
-    if (!window.confirm(`Excluir ${player.name} deste racha?`)) return;
     setDeleting(true);
     setError("");
     try {
       const response = await fetch(`/api/rachas/${currentRachaId}/players/${player.id}`, { method: "DELETE" });
-      const data = (await response.json()) as { error?: string };
       if (!response.ok) {
-        setError(userFacingError(data.error, "Não foi possível excluir o jogador."));
+        setError(await readApiError(response, "Não foi possível excluir o jogador."));
         return;
       }
-      onSaved();
+      onDeleted();
     } catch {
       setError("Não foi possível excluir o jogador.");
     } finally {
@@ -153,24 +186,24 @@ export function PlayerDetailDialog({
     }
   }
 
-  const draft = { ...player, photoUrl, photoX, photoY, voteAverage: average };
+  const draft = { ...player, name, position, photoUrl, photoX, photoY };
 
   return (
     <>
       <dialog
         ref={dialogRef}
         className={`${styles.dialog} ${styles.detailDialog}`}
-        aria-label={`Card de ${player.name}`}
+        aria-label={`Editar ${player.name}`}
         onClose={onClose}
       >
         <div className={styles.detailHead}>
-          <h2>{player.name}</h2>
+          <h2>Editar {player.name}</h2>
           <button type="button" className={`${styles.smallBtn} ${styles.closeBtn}`} onClick={close}>
             Fechar
           </button>
         </div>
         <div className={styles.detailScroll}>
-          <div className={styles.detailGrid}>
+          <form className={styles.detailGrid} onSubmit={saveProfile}>
             <div className={styles.preview}>
               <PlayerCard
                 player={draft}
@@ -181,6 +214,23 @@ export function PlayerDetailDialog({
               />
             </div>
             <div className={styles.detailBody}>
+              <div>
+                <label htmlFor="edit-player-name">Nome / apelido</label>
+                <input
+                  id="edit-player-name"
+                  maxLength={30}
+                  autoComplete="off"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </div>
+              <OptionList
+                id="edit-player-position"
+                label="Posição"
+                value={position}
+                options={POSITION_OPTIONS}
+                onChange={(value) => setPosition(value as PlayerPosition)}
+              />
               <p className={styles.hint}>
                 {photoUrl
                   ? "Envie a foto com o rosto centralizado. Se precisar, arraste a foto no card para enquadrar o rosto."
@@ -206,14 +256,11 @@ export function PlayerDetailDialog({
                   onChange={(event) => setPhotoY(Number(event.target.value))}
                 />
               </label>
-              <button type="button" className={styles.primary} onClick={savePhoto} disabled={savingPhoto}>
-                {savingPhoto ? "Salvando..." : "Salvar jogador"}
-              </button>
               <button
                 type="button"
                 className={styles.smallBtn}
                 onClick={() => setCameraOpen(true)}
-                disabled={replacingPhoto}
+                disabled={replacingPhoto || saving || deleting}
               >
                 Tirar foto
               </button>
@@ -221,7 +268,7 @@ export function PlayerDetailDialog({
                 type="button"
                 className={styles.smallBtn}
                 onClick={() => fileRef.current?.click()}
-                disabled={replacingPhoto}
+                disabled={replacingPhoto || saving || deleting}
               >
                 {replacingPhoto ? "Enviando foto..." : photoUrl ? "Trocar foto" : "Adicionar foto"}
               </button>
@@ -236,15 +283,48 @@ export function PlayerDetailDialog({
                   event.target.value = "";
                 }}
               />
-
-              <button type="button" className={styles.danger} onClick={deletePlayer} disabled={deleting}>
-                {deleting ? "Excluindo..." : "Excluir jogador"}
+              <button className={styles.primary} type="submit" disabled={saving || deleting || replacingPhoto}>
+                {saving ? "Salvando..." : "Salvar jogador"}
               </button>
+              {confirmDelete ? (
+                <div className={styles.confirmBox}>
+                  <p className={styles.hint}>
+                    Excluir {player.name} deste racha? A foto e os votos deste jogador também saem.
+                  </p>
+                  <div className={styles.confirmActions}>
+                    <button
+                      type="button"
+                      className={styles.smallBtn}
+                      onClick={() => setConfirmDelete(false)}
+                      disabled={deleting}
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.danger}
+                      onClick={() => void deletePlayer()}
+                      disabled={deleting}
+                    >
+                      {deleting ? "Excluindo..." : "Confirmar exclusão"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.danger}
+                  onClick={() => setConfirmDelete(true)}
+                  disabled={saving || deleting}
+                >
+                  Excluir jogador
+                </button>
+              )}
               <p className={styles.error} role="alert">
                 {error}
               </p>
             </div>
-          </div>
+          </form>
         </div>
       </dialog>
       <CameraDialog

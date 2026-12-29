@@ -13,7 +13,7 @@ import { mapPlayerDoc } from "@/server/repositories/playerMapper";
 import { deleteVotesForPlayer, findVoteAverage, listVoteAveragesByRacha } from "@/server/repositories/voteRepository";
 import { listPlayerIdsWithPhotos, playerHasPhoto } from "@/server/storage/playerPhotos";
 import { parseObjectId } from "@/server/security/objectId";
-import type { CreatePlayerInput } from "@/server/validation/player";
+import type { CreatePlayerInput, UpdatePlayerProfileInput } from "@/server/validation/player";
 
 const PLAYER_PROJECTION = {
   rachaId: 1,
@@ -162,6 +162,34 @@ export async function updatePlayerPresence(rachaId: string, playerId: string, co
     throw new AppError("Jogador não encontrado neste racha.", 404);
   }
   return player;
+}
+
+export async function updatePlayerProfile(
+  rachaId: string,
+  playerId: string,
+  input: UpdatePlayerProfileInput,
+): Promise<Player> {
+  const collection = await playersCollection();
+  try {
+    const result = await collection.findOneAndUpdate(
+      { _id: parseObjectId(playerId, "Jogador"), rachaId: parseObjectId(rachaId, "Racha") },
+      { $set: { name: input.name, nameLower: input.name.toLowerCase(), position: input.position } },
+      { returnDocument: "after", projection: PLAYER_PROJECTION },
+    );
+
+    const player = result
+      ? mapPlayerDoc(result, await findVoteAverage(rachaId, playerId), await playerHasPhoto(rachaId, playerId))
+      : null;
+    if (!player) {
+      throw new AppError("Jogador não encontrado neste racha.", 404);
+    }
+    return player;
+  } catch (error) {
+    if (error instanceof MongoServerError && error.code === 11000) {
+      throw new AppError("Já existe um jogador com esse nome neste racha.", 409);
+    }
+    throw error;
+  }
 }
 
 export async function updatePlayerPhotoFocus(
